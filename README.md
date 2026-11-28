@@ -47,7 +47,7 @@ This is the part that file servers and most media libraries do not do: playback 
 
 **Keep browsing while they play** — shrink the players into a column on the right edge and carry on through the library. The page makes room for the column, so nothing is covered.
 
-![Players shrunk to the corner while browsing](docs/shots/en/multi-mini.jpg)
+![Players shrunk into a column on the right edge, growing under the pointer, while the library stays fully visible](docs/shots/en/multi-mini.jpg)
 
 Each window has previous / next, details, shrink, fill-page, fullscreen and close. The dock at the bottom tiles the windows, toggles between "sound from the active window only" and "sound from all", and pauses or closes everything at once.
 
