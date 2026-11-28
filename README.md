@@ -22,7 +22,7 @@
 - **Filter, sort, search** — by folder, resolution (4K / 1080P / …), duration, year, format, watch status, favourites; sort by date added, name, size, duration, last watched; instant search across the whole library.
 - **Resume playback** — every video remembers where you stopped and continues from there, on any device.
 - **Favourites and progress sync** — stored on your own server, shared between every browser that logs in.
-- **Play several videos at once** — every video opens in its own floating window inside the page. Open as many as you like, drag and resize them freely, tile them, shrink them to a corner while you keep browsing, or put them all fullscreen together as a video wall. Photos open the same way and can sit next to the videos.
+- **Play several videos at once** — every video opens in its own floating window inside the page. Open as many as you like, drag and resize them freely, tile them, shrink them into a column on the right edge while you keep browsing (it grows under the pointer like a dock; click one to bring it back), or put them all fullscreen together as a video wall. Photos open the same way (zoom with the wheel, a double-click, or two fingers on a touch screen) and can sit next to the videos.
 - **English and 中文** — switch with the button at the top right.
 - **Records follow the file** — each watched or favourited file gets a fingerprint (exact size + SHA-256 of its head, middle and tail). Rename it, move it, or switch libraries, and its progress and favourite are matched back automatically.
 - **Export / import** watch history and favourites as a JSON file.
@@ -45,7 +45,7 @@ This is the part that file servers and most media libraries do not do: playback 
 
 ![Four videos tiled and playing together](docs/shots/en/multi-tile.jpg)
 
-**Keep browsing while they play** — shrink the players to a corner and carry on through the library.
+**Keep browsing while they play** — shrink the players into a column on the right edge and carry on through the library. The page makes room for the column, so nothing is covered.
 
 ![Players shrunk to the corner while browsing](docs/shots/en/multi-mini.jpg)
 

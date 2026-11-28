@@ -118,11 +118,11 @@ const I18N = (() => {
     '只让当前窗口出声': 'Sound from the active window only', '自动播放下一集': 'Autoplay next episode', '鼠标悬停时预览': 'Preview on hover', '播放记录': 'Watch history', '导出播放记录和收藏': 'Export history and favourites', '导入播放记录和收藏': 'Import history and favourites', '清除观看记录': 'Clear watch history',
     '媒体目录（添加 / 移除）': 'Libraries (add / remove)', '经典界面（上传 / 管理）': 'Classic UI (upload / manage)', '观看记录已清除': 'Watch history cleared',
     '文件名': 'File name', '位置': 'Location', '大小': 'Size', '修改时间': 'Modified', '分辨率': 'Resolution', '视频编码': 'Video codec', '音频编码': 'Audio codec', '帧率': 'Frame rate', '标题': 'Title', '艺术家': 'Artist', '专辑': 'Album', '文件指纹': 'Fingerprint',
-    '关闭': 'Close', '查看': 'View', '继续播放': 'Resume', '从头播放': 'Start over', '删除文件': 'Delete file', '上一个': 'Previous', '下一个': 'Next', '缩小 / 还原': 'Shrink / restore', '铺满页面 / 还原': 'Fill page / restore', '全屏': 'Fullscreen',
+    '关闭': 'Close', '查看': 'View', '继续播放': 'Resume', '从头播放': 'Start over', '删除文件': 'Delete file', '上一个': 'Previous', '下一个': 'Next', '缩小到右侧': 'Shrink to the right edge', '铺满页面 / 还原': 'Fill page / restore', '全屏': 'Fullscreen',
     '浏览器无法播放这个文件': 'The browser cannot play this file', '浏览器不支持这种图片格式。': 'The browser does not support this image format.',
     '浏览器不支持它的封装或编码格式（常见于 HEVC、AC3/DTS 音轨、AVI、RMVB 等）。可以下载后用本地播放器打开，或复制链接到 IINA / VLC / Infuse 中播放。': 'The browser does not support its container or codec (common with HEVC, AC3/DTS audio, AVI, RMVB…). Download it and use a local player, or copy the link into IINA / VLC / Infuse.',
     '复制链接': 'Copy link', '这个浏览器不支持全屏': 'This browser does not support fullscreen', '这个浏览器不支持多窗口全屏，已改为平铺': 'This browser cannot put several windows fullscreen; tiled them instead',
-    '平铺所有窗口': 'Tile all windows', '平铺': 'Tile', '全部缩小到角落': 'Shrink all to the corner', '全部缩小': 'Shrink all', '所有窗口一起全屏播放': 'Play all windows fullscreen together', '退出全屏': 'Exit fullscreen', '多窗口全屏': 'Fullscreen all',
+    '平铺所有窗口': 'Tile all windows', '平铺': 'Tile', '全部缩小到右侧': 'Shrink all to the right edge', '全部缩小': 'Shrink all', '所有窗口一起全屏播放': 'Play all windows fullscreen together', '退出全屏': 'Exit fullscreen', '多窗口全屏': 'Fullscreen all',
     '当前：只有选中的窗口出声（点击切换为全部出声）': 'Now: only the active window has sound (click for sound from all)', '当前：所有窗口同时出声（点击切换）': 'Now: all windows have sound (click to switch)', '单窗口出声': 'Solo sound', '全部出声': 'All sound',
     '全部播放 / 暂停': 'Play / pause all', '全部暂停': 'Pause all', '全部播放': 'Play all', '关闭所有窗口': 'Close all windows', '链接已复制': 'Link copied', '只有选中的窗口出声': 'Only the active window has sound', '所有窗口同时出声': 'All windows have sound',
     '已加入收藏': 'Added to favourites', '已取消收藏': 'Removed from favourites', '刷新失败，请检查网络': 'Reload failed, check the network', '排序方式': 'Sort by', '无法连接服务器': 'Cannot reach the server', '请确认服务已启动，然后刷新页面': 'Make sure the service is running, then reload the page',
@@ -1199,11 +1199,11 @@ const WM = {
     const ex = this.wins.find(w => w.item.p === it.p);
     if (ex) { this.focus(ex); if (restart && ex.media) { ex.media.currentTime = 0; ex.media.play().catch(() => {}); } return ex; }
     const el = document.createElement('div'); el.className = 'win';
-    el.innerHTML = `<div class="wbody"></div><div class="wshield"></div>
+    el.innerHTML = `<div class="wbody"></div><div class="wshield"></div><div class="mlab" data-nt></div>
       <div class="wbar"><span class="wt"></span>
         <button class="opt" data-w="prev" title="上一个">${ico('chevl')}</button><button class="opt" data-w="next" title="下一个">${ico('chev')}</button>
         <button class="opt" data-w="info" title="详情">${ico('info')}</button>
-        <button data-w="mini" title="缩小 / 还原">${ico('mini')}</button><button data-w="max" title="铺满页面 / 还原">${ico('max')}</button>
+        <button data-w="mini" title="缩小到右侧">${ico('mini')}</button><button data-w="max" title="铺满页面 / 还原">${ico('max')}</button>
         <button data-w="fs" title="全屏">${ico('fs')}</button><button class="x" data-w="close" title="关闭">${ico('x')}</button>
       </div>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => `<div class="rs ${d}" data-d="${d}"></div>`).join('')}`;
     const w = { id: ++this.seq, el, body: $('.wbody', el), item: it, ctx: ctx && ctx.length ? ctx : [it], mode: 'n', back: null, ar: 16 / 9, sized: false, media: null, r: null, lastSave: 0 };
@@ -1233,13 +1233,16 @@ const WM = {
     s.left = Math.round(r.x) + 'px'; s.top = Math.round(r.y) + 'px'; s.width = Math.round(r.w) + 'px'; s.height = Math.round(r.h) + 'px';
     w.el.classList.toggle('narrow', r.w < 330);
     w.el.classList.toggle('max', w.mode === 'max');
+    const mini = w.mode === 'mini'; w.el.classList.toggle('mini', mini);
+    if (w.media && w.media.controls === mini) w.media.controls = !mini;
+    if (mini && w.zoom > 1) { w.zoom = 1; w.pan = { x: 0, y: 0 }; this.zoomApply(w); }
   },
 
   load(w, it, restart) {
     this.save(w);
     if (w.media) { try { w.media.pause(); w.media.removeAttribute('src'); w.media.load(); } catch (e) { /* ignore */ } }
     w.item = it; w.media = null; w.zoom = 1; w.pan = { x: 0, y: 0 };
-    $('.wt', w.el).textContent = it.title;
+    $('.wt', w.el).textContent = it.title; $('.mlab', w.el).textContent = it.title;
     w.body.className = 'wbody'; w.body.innerHTML = '';
     $$('.werr,.wtoast', w.el).forEach(e => e.remove());
     const i = w.ctx.findIndex(c => c.p === it.p);
@@ -1271,7 +1274,7 @@ const WM = {
       m.addEventListener('ended', () => {
         if (it.kind === 'v') { setPos(it.p, 0, m.duration, true); patchCards(it.p); }
         const nx = w.ctx[w.ctx.findIndex(c => c.p === it.p) + 1];
-        if (nx && nx.kind === it.kind && (it.kind === 'a' || (SET.auto && nx.dir === it.dir))) this.load(w, nx);
+        if (nx && nx.kind === it.kind && (it.kind === 'a' || (SET.auto && nx.dir === it.dir)) && !this.wins.some(o => o.item.p === nx.p)) this.load(w, nx);
       });
       m.addEventListener('error', () => this.err(w));
       if (it.kind === 'a') {
@@ -1340,15 +1343,50 @@ const WM = {
     if (w.mode === 'n') w.back = Object.assign({}, w.r);
     w.mode = 'mini'; this.minis();
   },
-  minis() {
-    const v = this.vp(), ms = this.wins.filter(w => w.mode === 'mini'); if (!ms.length) return;
-    const bw = Math.min(380, Math.max(180, (v.w - 16 * 3) / 2)), bh = bw * 9 / 16, gap = 12;
-    const per = Math.max(1, Math.floor((v.w - 16) / (bw + gap)));
-    ms.forEach((w, i) => {
-      const col = i % per, row = Math.floor(i / per);
-      const box = { x: v.w - 16 - (col + 1) * bw - col * gap, y: v.h - 86 - (row + 1) * bh - row * gap, w: bw, h: bh };
-      w.r = w.item.kind === 'a' ? box : this.fit(w.ar, box); this.apply(w, true);
+  // shrunk windows: one column on the right edge; the page makes room for it, and the
+  // windows near the pointer grow like a dock (cy = pointer position, undefined = at rest)
+  minis(cy) {
+    const v = this.vp(), ms = this.wins.filter(w => w.mode === 'mini'), n = ms.length;
+    let strip = $('.ministrip', stage);
+    const small = v.w < 760, gap = 8, mr = small ? 6 : 10;
+    const top = small ? 58 : 66, avail = Math.max(120, v.h - top - (small ? 136 : 20));
+    const hs = ms.map(w => w.item.kind === 'a' ? 9 / 16 : clamp(1 / w.ar, .45, 1.5)), sum = hs.reduce((a, b) => a + b, 0);
+    let bw = small ? 64 : 108;
+    if (n && bw * sum + gap * (n - 1) > avail) bw = Math.max(24, (avail - gap * (n - 1)) / sum);
+    const key = n ? Math.round(bw + mr * 2) : 0;
+    if (this.miniW !== key) {
+      this.miniW = key;
+      document.body.classList.toggle('hasmini', !!n);
+      document.documentElement.style.setProperty('--mini', key + 'px');
+    }
+    if (!n) { if (strip) strip.remove(); this.mag = false; stage.classList.remove('mag'); return; }
+    if (!strip) { strip = document.createElement('div'); strip.className = 'ministrip'; stage.appendChild(strip); }
+    const h0 = hs.map(x => x * bw), total = h0.reduce((a, b) => a + b, 0) + gap * (n - 1), y0 = top + (avail - total) / 2;
+    const mag = cy != null; this.mag = mag; stage.classList.toggle('mag', mag);
+    let sc = h0.map(() => 1), shift = 0, maxS = 1;
+    if (mag) {
+      maxS = Math.max(1, Math.min(small ? 1.8 : 2.4, v.w * .6 / bw, v.h * .5 / Math.max.apply(null, h0)));
+      const R = Math.max(150, (total / n) * 2.4); let y = y0;
+      sc = h0.map(h => { const d = Math.abs(cy - (y + h / 2)); y += h + gap; return d < R ? 1 + (maxS - 1) * (.5 + .5 * Math.cos(Math.PI * d / R)) : 1; });
+      // keep the spot under the pointer under the pointer while everything grows
+      const c = clamp(cy, y0, y0 + total); let a = y0, b = y0, at = null;
+      for (let k = 0; k < n && at == null; k++) {
+        const H = h0[k] * sc[k];
+        if (c <= a + h0[k]) at = b + (c - a) / h0[k] * H;
+        else if (k === n - 1 || c <= a + h0[k] + gap) at = b + H + (c - a - h0[k]);
+        a += h0[k] + gap; b += H + gap;
+      }
+      shift = c - at;
+    }
+    let y = y0 + shift;
+    ms.forEach((w, k) => {
+      const W = bw * sc[k], H = h0[k] * sc[k], box = { x: v.w - mr - W, y, w: W, h: H };
+      const r = w.item.kind === 'a' ? box : this.fit(w.ar, box); r.x = box.x + box.w - r.w;
+      w.r = r; this.apply(w, true); y += H + gap;
     });
+    const sw = bw * maxS + mr + 14, st = strip.style;
+    st.left = Math.round(v.w - (mag ? sw : bw + mr + 8)) + 'px'; st.top = Math.round(Math.min(y0 + shift, y0) - 10) + 'px';
+    st.width = Math.round(mag ? sw : bw + mr + 8) + 'px'; st.height = Math.round(Math.max(y - gap, y0 + total) - Math.min(y0 + shift, y0) + 20) + 'px';
   },
   toggleMax(w) {
     if (this.isFs()) return;
@@ -1391,6 +1429,7 @@ const WM = {
       w.r = w.item.kind === 'a' ? this.fit(400 / 150, box) : this.fit(w.ar, box);
       this.apply(w, true);
     });
+    this.minis();
   },
   allMini() { if (this.isFs()) return; this.wins.forEach(w => { if (w.mode !== 'mini') { if (w.mode === 'n') w.back = Object.assign({}, w.r); w.mode = 'mini'; } }); this.minis(); },
   stageFs() {
@@ -1422,7 +1461,7 @@ const WM = {
     const ms = this.wins.filter(w => w.media), playing = ms.some(w => !w.media.paused), fs = this.isFs();
     d.innerHTML = `<span class="cn">${this.wins.length} 个窗口</span>
       <button data-dk="tile" title="平铺所有窗口">${ico('tile')}<span>平铺</span></button>
-      <button data-dk="mini" title="全部缩小到角落"${fs ? ' disabled style="opacity:.3"' : ''}>${ico('mini')}<span>全部缩小</span></button>
+      <button data-dk="mini" title="全部缩小到右侧"${fs ? ' disabled style="opacity:.3"' : ''}>${ico('mini')}<span>全部缩小</span></button>
       <button data-dk="fs" class="${fs ? 'on' : ''}" title="所有窗口一起全屏播放">${ico('fs')}<span>${fs ? '退出全屏' : '多窗口全屏'}</span></button>
       <i class="dv"></i>
       <button data-dk="solo" class="${SET.solo ? 'on' : ''}" title="${SET.solo ? '当前：只有选中的窗口出声（点击切换为全部出声）' : '当前：所有窗口同时出声（点击切换）'}">${ico('vol')}<span>${SET.solo ? '单窗口出声' : '全部出声'}</span></button>
@@ -1435,6 +1474,7 @@ const WM = {
     const el = w.el;
     el.addEventListener('pointerdown', () => this.focus(w), true);
     el.addEventListener('click', e => {
+      if (w.mode === 'mini') { e.stopPropagation(); this.toggleMini(w); this.focus(w); return; }
       const b = e.target.closest('[data-w]'); if (!b) return;
       e.stopPropagation();
       const a = b.dataset.w;
@@ -1458,27 +1498,44 @@ const WM = {
         w.r.x = clamp(r0.x + dx, 80 - r0.w, v.w - 80); w.r.y = clamp(r0.y + dy, 0, v.h - 44);
         el.style.left = Math.round(w.r.x) + 'px'; el.style.top = Math.round(w.r.y) + 'px';
       };
-      const up = () => { tgt.removeEventListener('pointermove', mv); tgt.removeEventListener('pointerup', up); tgt.removeEventListener('pointercancel', up); el.classList.remove('drag'); this.dragging = false; if (moved) w.justDragged = Date.now(); };
+      const up = () => { tgt.removeEventListener('pointermove', mv); tgt.removeEventListener('pointerup', up); tgt.removeEventListener('pointercancel', up); el.classList.remove('drag'); this.dragging = false; w.endMove = null; if (moved) w.justDragged = Date.now(); };
+      w.endMove = up;
       tgt.addEventListener('pointermove', mv); tgt.addEventListener('pointerup', up); tgt.addEventListener('pointercancel', up);
     };
     bar.addEventListener('pointerdown', e => { if (!e.target.closest('button') && e.button === 0) startMove(e); });
 
-    // images: drag moves the window (or pans when zoomed), wheel zooms, double-click toggles zoom
+    // images: one finger or the mouse drags the window (pans when zoomed in), two fingers pinch,
+    // the wheel zooms at the pointer, double-click toggles zoom
+    const pts = new Map(); let pinch = null, panning = false;
+    const mid = () => { const a = Array.from(pts.values()); return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1 }; };
     w.body.addEventListener('pointerdown', e => {
-      if (!w.img || e.target !== w.img || e.button !== 0) return;
+      if (!w.img || e.target !== w.img || e.button !== 0 || pts.size >= 2) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { if (w.endMove) w.endMove(); e.preventDefault(); panning = false; pinch = mid(); try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ } return; }
       if (w.zoom <= 1) return startMove(e);
-      e.preventDefault(); const sx = e.clientX, sy = e.clientY, p0 = Object.assign({}, w.pan);
-      try { w.img.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
-      const mv = ev => { w.pan = { x: p0.x + ev.clientX - sx, y: p0.y + ev.clientY - sy }; this.zoomApply(w); };
-      const up = () => { w.img.removeEventListener('pointermove', mv); w.img.removeEventListener('pointerup', up); w.img.removeEventListener('pointercancel', up); };
-      w.img.addEventListener('pointermove', mv); w.img.addEventListener('pointerup', up); w.img.addEventListener('pointercancel', up);
+      e.preventDefault(); panning = true;
+      try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
     });
+    w.body.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 2 && pinch) {
+        const m = mid(); w.pan.x += m.x - pinch.x; w.pan.y += m.y - pinch.y;
+        this.zoomTo(w, w.zoom * m.d / pinch.d, m.x, m.y); pinch = m;
+      } else if (panning) { w.pan.x += dx; w.pan.y += dy; this.zoomApply(w); }
+    });
+    const pend = e => {
+      if (!pts.delete(e.pointerId)) return;
+      if (pinch) { pinch = null; if (w.zoom < 1.04) { w.zoom = 1; w.pan = { x: 0, y: 0 }; this.zoomApply(w); } }
+      panning = pts.size === 1 && w.zoom > 1;
+    };
+    w.body.addEventListener('pointerup', pend); w.body.addEventListener('pointercancel', pend);
     w.body.addEventListener('wheel', e => {
       if (!w.img) return; e.preventDefault();
-      w.zoom = clamp(w.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1, 10); if (w.zoom === 1) w.pan = { x: 0, y: 0 };
-      this.zoomApply(w);
+      const f = e.ctrlKey ? Math.exp(-e.deltaY * .012) : (e.deltaY < 0 ? 1.15 : 1 / 1.15);
+      this.zoomTo(w, w.zoom * f, e.clientX, e.clientY);
     }, { passive: false });
-    w.body.addEventListener('dblclick', e => { if (!w.img || e.target !== w.img) return; w.zoom = w.zoom > 1 ? 1 : 2.5; w.pan = { x: 0, y: 0 }; this.zoomApply(w); });
+    w.body.addEventListener('dblclick', e => { if (!w.img || e.target !== w.img) return; if (w.zoom > 1) { w.zoom = 1; w.pan = { x: 0, y: 0 }; this.zoomApply(w); } else this.zoomTo(w, 2.5, e.clientX, e.clientY); });
 
     $$('.rs', el).forEach(h => h.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
@@ -1502,7 +1559,21 @@ const WM = {
       h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
     }));
   },
-  zoomApply(w) { if (w.img) w.img.style.transform = w.zoom > 1 ? `translate(${w.pan.x}px, ${w.pan.y}px) scale(${w.zoom})` : ''; },
+  // zoom so that the part of the picture under (px, py) stays there
+  zoomTo(w, z, px, py) {
+    const b = w.body.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const qx = (px - cx - w.pan.x) / w.zoom, qy = (py - cy - w.pan.y) / w.zoom;
+    w.zoom = clamp(z, 1, 10);
+    w.pan = w.zoom === 1 ? { x: 0, y: 0 } : { x: px - cx - w.zoom * qx, y: py - cy - w.zoom * qy };
+    this.zoomApply(w);
+  },
+  zoomApply(w) {
+    if (!w.img) return;
+    if (w.zoom <= 1) { w.img.style.transform = ''; return; }
+    const mx = (w.zoom - 1) * w.body.clientWidth / 2, my = (w.zoom - 1) * w.body.clientHeight / 2;
+    w.pan.x = clamp(w.pan.x, -mx, mx); w.pan.y = clamp(w.pan.y, -my, my);
+    w.img.style.transform = `translate(${w.pan.x}px, ${w.pan.y}px) scale(${w.zoom})`;
+  },
 };
 stage.addEventListener('click', e => {
   const b = e.target.closest('[data-dk]'); if (!b) return;
@@ -1514,6 +1585,15 @@ stage.addEventListener('click', e => {
 });
 let wakeT = 0;
 stage.addEventListener('pointermove', () => { if (!stage.classList.contains('fs')) return; stage.classList.add('wake'); clearTimeout(wakeT); wakeT = setTimeout(() => stage.classList.remove('wake'), 2500); });
+let magY = null, magT = 0;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch' || WM.dragging) return;
+  const over = e.target && e.target.closest && e.target.closest('.win.mini, .ministrip');
+  if (!over && !WM.mag) return;
+  magY = over ? e.clientY : null;
+  if (!magT) magT = requestAnimationFrame(() => { magT = 0; WM.minis(magY == null ? undefined : magY); });
+});
+document.addEventListener('pointerleave', () => { if (WM.mag) WM.minis(); });
 document.addEventListener('fullscreenchange', () => WM.onFs());
 document.addEventListener('webkitfullscreenchange', () => WM.onFs());
 let rzT = 0;
