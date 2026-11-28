@@ -1200,6 +1200,7 @@ const WM = {
     if (ex) { this.focus(ex); if (restart && ex.media) { ex.media.currentTime = 0; ex.media.play().catch(() => {}); } return ex; }
     const el = document.createElement('div'); el.className = 'win';
     el.innerHTML = `<div class="wbody"></div><div class="wshield"></div><div class="mlab" data-nt></div>
+      <button class="wnav l" data-w="prev" title="上一个">${ico('chevl')}</button><button class="wnav r" data-w="next" title="下一个">${ico('chev')}</button>
       <div class="wbar"><span class="wt"></span>
         <button class="opt" data-w="prev" title="上一个">${ico('chevl')}</button><button class="opt" data-w="next" title="下一个">${ico('chev')}</button>
         <button class="opt" data-w="info" title="详情">${ico('info')}</button>
@@ -1246,7 +1247,8 @@ const WM = {
     w.body.className = 'wbody'; w.body.innerHTML = '';
     $$('.werr,.wtoast', w.el).forEach(e => e.remove());
     const i = w.ctx.findIndex(c => c.p === it.p);
-    $('[data-w="prev"]', w.el).disabled = i <= 0; $('[data-w="next"]', w.el).disabled = i < 0 || i >= w.ctx.length - 1;
+    $$('[data-w="prev"]', w.el).forEach(b => { b.disabled = i <= 0; }); $$('[data-w="next"]', w.el).forEach(b => { b.disabled = i < 0 || i >= w.ctx.length - 1; });
+    w.el.classList.toggle('isimg', it.kind === 'i');
     const refit = () => {
       if (w.mode === 'max' || this.isFs()) return;
       if (w.mode === 'mini') return this.minis();
@@ -1286,8 +1288,8 @@ const WM = {
       m.play().catch(() => {});
     } else {
       const im = document.createElement('img'); im.className = 'pv'; im.alt = it.name; im.draggable = false;
-      if (it.w && it.h) w.ar = it.w / it.h;
-      im.addEventListener('load', () => { if (im.naturalWidth) { w.ar = im.naturalWidth / im.naturalHeight; refit(); } });
+      // picture windows keep one shape whatever the picture's own proportions are
+      if (w.ar !== 3 / 2) { w.ar = 3 / 2; refit(); }
       im.addEventListener('error', () => this.err(w));
       im.src = it.url; w.body.appendChild(im); w.img = im;
     }
@@ -1506,12 +1508,18 @@ const WM = {
 
     // images: one finger or the mouse drags the window (pans when zoomed in), two fingers pinch,
     // the wheel zooms at the pointer, double-click toggles zoom
-    const pts = new Map(); let pinch = null, panning = false;
+    const pts = new Map(); let pinch = null, panning = false, swipe = null;
     const mid = () => { const a = Array.from(pts.values()); return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1 }; };
     w.body.addEventListener('pointerdown', e => {
       if (!w.img || e.target !== w.img || e.button !== 0 || pts.size >= 2) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 2) { if (w.endMove) w.endMove(); e.preventDefault(); panning = false; pinch = mid(); try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ } return; }
+      if (pts.size === 2) { if (w.endMove) w.endMove(); e.preventDefault(); panning = false; if (swipe) { swipe = null; w.img.style.transform = ''; } pinch = mid(); try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ } return; }
+      if (w.zoom <= 1 && e.pointerType === 'touch' && w.mode !== 'mini') {
+        // a finger on the picture swipes to the previous / next one; the title bar still moves the window
+        e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, on: false };
+        try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
+        return;
+      }
       if (w.zoom <= 1) return startMove(e);
       e.preventDefault(); panning = true;
       try { w.body.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
@@ -1522,10 +1530,22 @@ const WM = {
       if (pts.size === 2 && pinch) {
         const m = mid(); w.pan.x += m.x - pinch.x; w.pan.y += m.y - pinch.y;
         this.zoomTo(w, w.zoom * m.d / pinch.d, m.x, m.y); pinch = m;
+      } else if (swipe) {
+        const sx = e.clientX - swipe.x, sy = e.clientY - swipe.y;
+        if (!swipe.on && Math.abs(sx) > 8 && Math.abs(sx) > Math.abs(sy)) swipe.on = true;
+        if (swipe.on) { w.img.style.transition = ''; w.img.style.transform = `translateX(${sx * .7}px)`; }
       } else if (panning) { w.pan.x += dx; w.pan.y += dy; this.zoomApply(w); }
     });
     const pend = e => {
       if (!pts.delete(e.pointerId)) return;
+      if (swipe) {
+        const sx = e.clientX - swipe.x, sy = e.clientY - swipe.y, go = swipe.on && e.type === 'pointerup' && Math.abs(sx) > Math.max(45, Math.abs(sy) * 1.3);
+        const i = w.ctx.findIndex(c => c.p === w.item.p), nx = go ? w.ctx[i + (sx < 0 ? 1 : -1)] : null, im = w.img;
+        swipe = null;
+        if (nx) this.step(w, sx < 0 ? 1 : -1);
+        else if (im) { im.style.transition = 'transform .18s'; im.style.transform = ''; setTimeout(() => { im.style.transition = ''; }, 200); }
+        return;
+      }
       if (pinch) { pinch = null; if (w.zoom < 1.04) { w.zoom = 1; w.pan = { x: 0, y: 0 }; this.zoomApply(w); } }
       panning = pts.size === 1 && w.zoom > 1;
     };
