@@ -58,6 +58,12 @@ const IC = {
   sel: '<rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="m8 12.500 3 3 5-6"/>',
   zip: '<path d="M6.500 3.500h7l4.500 4.500v12.500h-11.500z"/><path d="M11 4v2M11 8v2M11 12v2M11 16v2"/>',
   link: '<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/>',
+  back10: '<path d="M4 12.500a8 8 0 1 0 8-8"/><path d="M12.500 1.200v6.600l-5-3.300z" fill="currentColor" stroke="none"/><text x="12" y="15.400" font-size="7.500" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">10</text>',
+  fwd10: '<path d="M20 12.500a8 8 0 1 1-8-8"/><path d="M11.500 1.200v6.600l5-3.300z" fill="currentColor" stroke="none"/><text x="12" y="15.400" font-size="7.500" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">10</text>',
+  grab: '<path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/>',
+  memo: '<path d="M4.500 12.500a7.500 7.500 0 1 0 2.300-5.400L4.200 9.500"/><path d="M4.200 4.700v4.800H9M12 8.500v4.300l3 1.700"/>',
+  mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m15.500 9.500 5 5M20.500 9.500l-5 5"/>',
+  pip: '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 8.500 5.500 4.500M13 9v4H8.500"/>',
   more: '<circle cx="5.500" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18.500" cy="12" r="1.300"/>',
 };
 const ico = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
@@ -130,6 +136,8 @@ const I18N = (() => {
     '分享链接…': 'Share link…', '分享': 'Share', '生成分享链接': 'Create a share link', '有效期': 'Expires after', '1 小时': '1 hour', '1 天': '1 day', '7 天': '7 days', '永久': 'Never', '生成链接': 'Create link',
     '分享链接已生成': 'Share link created', '查看和撤销已有的分享链接 →': 'See and revoke existing share links →', '管理分享链接': 'Manage share links', '请手动复制链接': 'Please copy the link by hand',
     '一次只能分享一个文件夹，或者同一文件夹里的若干文件': 'Share one folder at a time, or several files from the same folder', '一次分享的文件必须在同一个文件夹里': 'Files shared together must be in the same folder',
+    '快退 10 秒': 'Back 10 seconds', '快进 10 秒': 'Forward 10 seconds', '播放 / 暂停': 'Play / pause', '静音 / 取消静音': 'Mute / unmute', '音量': 'Volume', '播放速度': 'Playback speed', '画中画': 'Picture in picture', '按住拖动窗口': 'Hold to drag the window', '回到记忆点（还没有记录）': 'Back to the remembered position (none yet)', '这个视频还没有记忆点': 'No remembered position for this video yet',
+    '在新的浏览器窗口中播放': 'Play in a new browser window', '浏览器拦截了新窗口，请允许本站弹出窗口': 'The browser blocked the new window; please allow pop-ups for this site', '点击打开声音': 'Click for sound', '找不到这个视频': 'This video was not found', '它可能已被移动或删除，或者服务器还在建立索引': 'It may have been moved or deleted, or the server is still indexing',
     '服务器没有开启分享功能': 'sharing is not enabled on the server', '服务器正在建立索引，请稍后再试': 'the server is still indexing, try again in a moment',
   };
   D['收藏'] = 'Favourites';
@@ -142,6 +150,9 @@ const I18N = (() => {
     [/^已看到 ([\d:]+)(?:，剩余 (.+))?$/, m => 'Watched to ' + m[1] + (m[2] ? ', ' + dur(m[2]) + ' left' : '')],
     [/^从 ([\d:]+) 继续$/, m => 'Resume from ' + m[1]],
     [/^已从 ([\d:]+) 继续播放$/, m => 'Resumed from ' + m[1]],
+    [/^回到记忆点 ([\d:]+)$/, m => 'Back to the remembered position ' + m[1]],
+    [/^已回到记忆点 ([\d:]+)$/, m => 'Back at ' + m[1]],
+    [/^缩放到页面的 (\d\/\d)$/, m => 'Resize to ' + m[1] + ' of the page'],
     [/^已选 (\d+) 项$/, m => m[1] + ' selected'],
     [/^(\d+) 项$/, m => pl(m[1], 'item')],
     [/^(\d+(?: \/ \d+)?) (部|张|首)$/, m => m[1] + ' ' + ({ '部': 'videos', '张': 'images', '首': 'tracks' })[m[2]]],
@@ -241,6 +252,17 @@ function mergeState(r) {
   lsSet('wall.state', ST);
   return n;
 }
+// several browser windows can be open at once: take over what the others record
+addEventListener('storage', e => {
+  if (e.key !== 'wall.state' || !e.newValue) return;
+  let r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
+  const ch = new Set();
+  for (const k of ['fav', 'pos']) for (const p of Object.keys((r && r[k]) || {})) {
+    const x = cleanRec(k, r[k][p]);
+    if (x && p !== '__proto__' && (!ST[k][p] || x.ts > ST[k][p].ts)) { ST[k][p] = x; ch.add(p); }
+  }
+  if (ch.size && ch.size < 50) ch.forEach(patchCards);
+});
 async function pullState() {
   if (syncOff) return;
   try {
@@ -584,6 +606,7 @@ function renderTop() {
 }
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
+  if (PWIN) return;
   const h = decodeURI(location.hash.replace(/^#\/?/, '')) || 'home';
   const i = h.indexOf('/');
   let v = i < 0 ? h : h.slice(0, i), rest = i < 0 ? '' : h.slice(i + 1);
@@ -623,7 +646,7 @@ function vcard(it, opt) {
       ${it.dur ? `<span class="bd dur">${fmtDur(it.dur)}</span>` : ''}
       ${st === 1 ? `<div class="prog"><i style="width:${pc.toFixed(1)}%"></i></div>` : ''}
       <div class="ov"><b>${PLAY}</b></div>
-      <div class="cb"><button class="bi" data-act="info" title="详情">${ico('info')}</button><button class="bf" data-act="fav" title="${fav ? '取消收藏' : '收藏'}">${ico('heart')}</button></div>
+      <div class="cb"><button class="bw" data-act="newwin" title="在新的浏览器窗口中播放">${ico('ext')}</button><button class="bi" data-act="info" title="详情">${ico('info')}</button><button class="bf" data-act="fav" title="${fav ? '取消收藏' : '收藏'}">${ico('heart')}</button></div>
     </div>
     <div class="meta"><div class="t" title="${esc(it.name)}">${esc(it.title)}</div><div class="s"${opt === 'cont' ? '' : ' data-nt'}>${esc(sub)}</div></div>
   </article>`;
@@ -1190,29 +1213,56 @@ if (canHover) document.addEventListener('mouseover', e => {
 
 /* ---------- floating window manager ---------- */
 const stage = $('#stage');
+const SIZES = [['1/4', .25], ['1/2', .5], ['3/4', .75]];     // share of the page area
+const RATES = [2, 1.5, 1.25, 1, .75, .5];
+const PWIN = /^#\/play\//.test(location.hash);              // this browser window is a stand-alone player
+const PIP = !!document.pictureInPictureEnabled;
 const WM = {
   wins: [], z: 10, act: null, seq: 0, dragging: false, saved: null,
   vp() { return { w: stage.clientWidth || innerWidth, h: stage.clientHeight || innerHeight }; },
   isFs() { return (document.fullscreenElement || document.webkitFullscreenElement) === stage; },
 
-  open(it, ctx, restart) {
+  open(it, ctx, restart, at) {
     const ex = this.wins.find(w => w.item.p === it.p);
     if (ex) { this.focus(ex); if (restart && ex.media) { ex.media.currentTime = 0; ex.media.play().catch(() => {}); } return ex; }
     const el = document.createElement('div'); el.className = 'win';
     el.innerHTML = `<div class="wbody"></div><div class="wshield"></div><div class="mlab" data-nt></div>
       <button class="wnav l" data-w="prev" title="上一个">${ico('chevl')}</button><button class="wnav r" data-w="next" title="下一个">${ico('chev')}</button>
       <div class="wbar"><span class="wt"></span>
-        <button class="opt" data-w="prev" title="上一个">${ico('chevl')}</button><button class="opt" data-w="next" title="下一个">${ico('chev')}</button>
-        <button class="opt" data-w="info" title="详情">${ico('info')}</button>
-        <button data-w="mini" title="缩小到右侧">${ico('mini')}</button><button data-w="max" title="铺满页面 / 还原">${ico('max')}</button>
-        <button data-w="fs" title="全屏">${ico('fs')}</button><button class="x" data-w="close" title="关闭">${ico('x')}</button>
+        <div class="wtr">
+          <div class="wsz">${SIZES.map(([l, f]) => `<button data-w="size" data-f="${f}" title="缩放到页面的 ${l}">${l}</button>`).join('')}<button class="wsm" data-w="max" title="铺满页面 / 还原">1</button></div>
+          <div class="wbs">
+            <button class="opt noav" data-w="prev" title="上一个">${ico('chevl')}</button><button class="opt noav" data-w="next" title="下一个">${ico('chev')}</button>
+            <button class="opt" data-w="info" title="详情">${ico('info')}</button>
+            <button class="wnw" data-w="newwin" title="在新的浏览器窗口中播放">${ico('ext')}</button>
+            <button class="wmn" data-w="mini" title="缩小到右侧">${ico('mini')}</button><button class="wmx" data-w="max" title="铺满页面 / 还原">${ico('max')}</button>
+            <button data-w="fs" title="全屏">${ico('fs')}</button><button class="x" data-w="close" title="关闭">${ico('x')}</button>
+          </div>
+        </div>
+      </div>
+      <div class="wtopc"><button class="wgrab" title="按住拖动窗口">${ico('grab')}</button><button class="wmemo" data-w="memo">${ico('memo')}</button></div>
+      <button class="wsnd" data-w="unsil">${ico('mute')}<span>点击打开声音</span></button>
+      <div class="wspin"><div class="spin"></div></div>
+      <div class="wctl">
+        <div class="wseek"><div class="tr"><i class="bf"></i><i class="pl"></i></div><b class="kn"></b><span class="tip" data-nt></span></div>
+        <div class="wrow">
+          <button data-w="pp" title="播放 / 暂停"></button>
+          <button data-w="bk" title="快退 10 秒">${ico('back10')}</button><button data-w="fw" title="快进 10 秒">${ico('fwd10')}</button>
+          <button class="opt" data-w="prev" title="上一个">${ico('chevl')}</button><button class="opt" data-w="next" title="下一个">${ico('chev')}</button>
+          <button data-w="mute" title="静音 / 取消静音"></button><input class="wvol" type="range" min="0" max="1" step="0.02" title="音量">
+          <span class="wtime" data-nt></span><span class="sp"></span>
+          <button class="rt" data-w="rate" title="播放速度">1×</button>
+          <button class="opt wpip" data-w="pip" title="画中画">${ico('pip')}</button>
+        </div>
+        <div class="wrates" hidden>${RATES.map(r => `<button data-w="setrate" data-r="${r}">${r}×</button>`).join('')}</div>
       </div>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => `<div class="rs ${d}" data-d="${d}"></div>`).join('')}`;
-    const w = { id: ++this.seq, el, body: $('.wbody', el), item: it, ctx: ctx && ctx.length ? ctx : [it], mode: 'n', back: null, ar: 16 / 9, sized: false, media: null, r: null, lastSave: 0 };
+    const w = { id: ++this.seq, el, body: $('.wbody', el), item: it, ctx: ctx && ctx.length ? ctx : [it], mode: 'n', back: null, ar: 16 / 9, sized: false, media: null, r: null, lastSave: 0, rate: 1, vol: 1, memo: 0, run: 0, lastT: 0 };
     stage.appendChild(el); this.wins.push(w);
     this.bind(w);
-    this.load(w, it, restart);
+    this.load(w, it, restart, at);
     const v = this.vp();
-    if (this.isFs()) this.tile();
+    if (PWIN) { w.mode = 'max'; w.r = { x: 0, y: 0, w: v.w, h: v.h }; this.apply(w); }
+    else if (this.isFs()) this.tile();
     else if (v.w < 760) { w.r = this.fit(w.ar, { x: 6, y: 56 + (this.wins.length - 1) % 5 * 30, w: v.w - 12, h: v.h * .5 }, true); this.apply(w); }
     else { w.r = this.normalRect(w); this.apply(w); }
     this.focus(w); this.dock();
@@ -1220,7 +1270,7 @@ const WM = {
   },
   normalRect(w) {
     const v = this.vp(), ar = w.ar, off = ((this.wins.indexOf(w) + 6) % 6) * 28 - 56;
-    if (w.item.kind === 'a') return { x: (v.w - 400) / 2 + off, y: v.h - 280 + off / 2, w: 400, h: 150 };
+    if (w.item.kind === 'a') return { x: (v.w - 560) / 2 + off, y: Math.max(8, v.h - 400 + off / 2), w: 560, h: 250 };
     const W = Math.min(v.w * .74, 1280, v.h * .78 * ar), H = W / ar;
     return { x: (v.w - W) / 2 + off, y: Math.max(8, (v.h - H) / 2 - 20 + off), w: W, h: H };
   },
@@ -1232,44 +1282,120 @@ const WM = {
     const s = w.el.style, r = w.r;
     w.el.classList.toggle('anim', !!anim);
     s.left = Math.round(r.x) + 'px'; s.top = Math.round(r.y) + 'px'; s.width = Math.round(r.w) + 'px'; s.height = Math.round(r.h) + 'px';
-    w.el.classList.toggle('narrow', r.w < 330);
     w.el.classList.toggle('max', w.mode === 'max');
     const mini = w.mode === 'mini'; w.el.classList.toggle('mini', mini);
-    if (w.media && w.media.controls === mini) w.media.controls = !mini;
+    this.ui(w);
     if (mini && w.zoom > 1) { w.zoom = 1; w.pan = { x: 0, y: 0 }; this.zoomApply(w); }
   },
 
-  load(w, it, restart) {
+  // size of the on-screen controls: --b is the edge of one button
+  ui(w) {
+    const W = w.el.clientWidth, H = w.el.clientHeight, c = w.el.classList; if (!W || w.mode === 'mini') return;
+    const tiny = W < 330, compact = W < 480, v = w.item.kind === 'v';
+    c.toggle('narrow', tiny); c.toggle('compact', compact); c.toggle('wide', W >= 860);
+    const b = v ? (W / 2 - 28) / ((tiny ? 2 : compact ? 4 : 5) + 1) : W / (tiny ? 5 : compact ? 7 : 10);
+    w.el.style.setProperty('--b', Math.round(clamp(Math.min(b, H / 5), 26, innerWidth >= 1900 ? 64 : 56)) + 'px');
+    // the bottom row has its own room, so on a phone its buttons can be larger than those in the title bar
+    const b2 = (W - (tiny ? 60 : 130)) / (tiny ? 4 : compact ? 5 : 8.4);
+    w.el.style.setProperty('--c', Math.round(clamp(Math.min(b2, H / 4.5), 26, innerWidth >= 1900 ? 64 : 56)) + 'px');
+    $$('.wsz button', w.el).forEach(x => x.classList.toggle('on', x.dataset.w === 'max' ? w.mode === 'max' && !PWIN : w.mode === 'n' && +x.dataset.f === w.szf));
+  },
+  wake(w, ms) {
+    const c = w.el.classList; c.add('ui'); clearTimeout(w.uiT);
+    w.uiT = setTimeout(() => {
+      if (w.seeking || !$('.wrates', w.el).hidden || (canHover && $('.wctl:hover, .wbs:hover, .wsz:hover', w.el))) return this.wake(w);
+      c.remove('ui');
+    }, ms || 2800);
+  },
+  tick(w) {
+    const m = w.media; if (!m) return;
+    const d = isFinite(m.duration) ? m.duration : 0, t = m.currentTime, el = w.el, f = d ? clamp(t / d * 100, 0, 100) : 0;
+    $('.wseek .pl', el).style.width = f + '%'; $('.wseek .kn', el).style.left = f + '%';
+    let b = 0; for (let i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= t + .5) b = Math.max(b, m.buffered.end(i));
+    $('.wseek .bf', el).style.width = (d ? clamp(b / d * 100, 0, 100) : 0) + '%';
+    const tx = fmtDur(t) + ' / ' + fmtDur(d), te = $('.wtime', el); if (te.textContent !== tx) te.textContent = tx;
+  },
+  btns(w) {
+    const m = w.media; if (!m) return;
+    const set = (a, n) => { const b = $(`[data-w="${a}"]`, w.el); if (b.dataset.i !== n) { b.dataset.i = n; b.innerHTML = ico(n); } };
+    w.el.classList.toggle('idle0', m.paused);
+    set('pp', m.paused ? 'playo' : 'pause'); set('mute', m.muted || !m.volume ? 'mute' : 'vol');
+    $('.wvol', w.el).value = m.muted ? 0 : m.volume;
+    $('[data-w="rate"]', w.el).textContent = (w.rate || 1) + '×';
+    $$('.wrates button', w.el).forEach(b => b.classList.toggle('on', +b.dataset.r === (w.rate || 1)));
+    const mb = $('.wmemo', w.el); mb.title = w.memo ? '回到记忆点 ' + fmtDur(w.memo) : '回到记忆点（还没有记录）'; mb.classList.toggle('off', !w.memo);
+  },
+  play(w) {
+    const m = w.media, p = m && m.play();
+    if (p && p.catch) p.catch(e => {
+      // a fresh browser window may only start on its own without sound
+      if (PWIN && e && e.name === 'NotAllowedError' && w.media === m && !m.muted) { m.muted = true; w.el.classList.add('nosnd'); m.play().catch(() => {}); }
+    });
+  },
+  unsilence(w) { w.el.classList.remove('nosnd'); if (w.media) w.media.muted = false; },
+  pp(w) { const m = w.media; if (!m) return; if (m.paused) this.play(w); else m.pause(); },
+  skip(w, d) { const m = w.media; if (!m) return; m.currentTime = clamp(m.currentTime + d, 0, m.duration || 1e9); w.lastT = m.currentTime; this.tick(w); },
+  // the remembered position is where this video was last really being watched: the saved position when it
+  // was opened, or the place that was left by a jump after at least ten seconds of playback
+  leave(w) { const m = w.media; if (m && w.item.kind === 'v' && w.run >= 10 && m.currentTime > 5) w.memo = m.currentTime; w.run = 0; this.btns(w); },
+  toMemo(w) {
+    const m = w.media; if (!m) return;
+    if (!w.memo) { this.wtoast(w, '这个视频还没有记忆点'); return; }
+    m.currentTime = w.memo; w.run = 0; this.wtoast(w, '已回到记忆点 ' + fmtDur(w.memo)); this.play(w); this.tick(w);
+  },
+  // resize to a share of the page (or, in a stand-alone player window, of the screen)
+  sizeTo(w, f) {
+    const k = Math.sqrt(f);
+    if (PWIN) { sizeWindow(w.ar, k); return; }
+    if (this.isFs() || document.fullscreenElement) return;
+    const v = this.vp(), o = w.mode === 'n' ? w.r : { x: 0, y: 0, w: v.w, h: v.h }, r = this.fit(w.ar, { x: 0, y: 0, w: v.w * k, h: v.h * k });
+    r.x = clamp(o.x + o.w / 2 - r.w / 2, 0, v.w - r.w); r.y = clamp(o.y + o.h / 2 - r.h / 2, 0, v.h - r.h);
+    w.mode = 'n'; w.szf = f; w.sized = true; w.r = r; this.apply(w, true); this.minis();
+  },
+  dockH() { const d = $('.dock', stage); return (d ? d.offsetHeight : 60) + (innerWidth <= 760 ? 70 : 18) + 6; },
+
+  load(w, it, restart, at) {
     this.save(w);
+    const wasMuted = w.media ? w.media.muted : false;
     if (w.media) { try { w.media.pause(); w.media.removeAttribute('src'); w.media.load(); } catch (e) { /* ignore */ } }
     w.item = it; w.media = null; w.zoom = 1; w.pan = { x: 0, y: 0 };
     $('.wt', w.el).textContent = it.title; $('.mlab', w.el).textContent = it.title;
     w.body.className = 'wbody'; w.body.innerHTML = '';
     $$('.werr,.wtoast', w.el).forEach(e => e.remove());
+    w.el.classList.remove('bad', 'buf', 'nosnd'); if (PWIN) document.title = it.title;
     const i = w.ctx.findIndex(c => c.p === it.p);
     $$('[data-w="prev"]', w.el).forEach(b => { b.disabled = i <= 0; }); $$('[data-w="next"]', w.el).forEach(b => { b.disabled = i < 0 || i >= w.ctx.length - 1; });
-    w.el.classList.toggle('isimg', it.kind === 'i');
+    w.el.classList.toggle('isimg', it.kind === 'i'); w.el.classList.toggle('isvid', it.kind === 'v'); w.el.classList.toggle('isaud', it.kind === 'a');
+    const px = getPos(it.p); w.memo = it.kind === 'v' && px && !px.done && px.t > 5 ? px.t : 0; w.run = 0; w.lastT = 0;
     const refit = () => {
       if (w.mode === 'max' || this.isFs()) return;
       if (w.mode === 'mini') return this.minis();
       if (!w.r) return;
       const cx = w.r.x + w.r.w / 2, cy = w.r.y + w.r.h / 2, v = this.vp();
-      let W = w.r.w, H = W / w.ar; const mh = v.h - 90; if (H > mh) { H = mh; W = H * w.ar; }
+      let W = w.r.w, H = W / w.ar; const mh = v.h - this.dockH(); if (H > mh) { H = mh; W = H * w.ar; }
       w.r = { x: cx - W / 2, y: clamp(cy - H / 2, 0, Math.max(0, v.h - H)), w: W, h: H }; this.apply(w, true);
     };
     if (it.kind === 'v' || it.kind === 'a') {
       const m = document.createElement(it.kind === 'v' ? 'video' : 'audio');
-      m.controls = true; m.autoplay = true; m.preload = 'auto';
+      m.autoplay = true; m.preload = 'auto'; m.defaultPlaybackRate = m.playbackRate = w.rate; m.volume = w.vol; m.muted = wasMuted;
       if (it.kind === 'v') { m.playsInline = true; m.setAttribute('playsinline', ''); if (it.poster) m.poster = it.poster + '?th=jf3'; }
       w.media = m;
       m.addEventListener('loadedmetadata', () => {
         if (it.kind === 'v' && m.videoWidth && m.videoHeight) { w.ar = m.videoWidth / m.videoHeight; refit(); }
         const x = getPos(it.p);
-        if (!restart && it.kind === 'v' && x && !x.done && x.t > 5 && (!m.duration || x.t < m.duration - 8)) {
+        if (at > 0) { try { m.currentTime = Math.min(at, (m.duration || 1e9) - 1); } catch (e) { /* ignore */ } }
+        else if (!restart && it.kind === 'v' && x && !x.done && x.t > 5 && (!m.duration || x.t < m.duration - 8)) {
           try { m.currentTime = x.t; } catch (e) { /* ignore */ }
-          this.wtoast(w, '已从 ' + fmtDur(x.t) + ' 继续播放', '从头播放', () => { m.currentTime = 0; m.play().catch(() => {}); });
+          this.wtoast(w, '已从 ' + fmtDur(x.t) + ' 继续播放', '从头播放', () => { this.leave(w); m.currentTime = 0; m.play().catch(() => {}); });
         }
+        this.tick(w);
       });
+      const on = (evs, fn) => evs.split(' ').forEach(n => m.addEventListener(n, () => { if (w.media === m) fn(); }));
+      on('timeupdate', () => { const t = m.currentTime, dt = t - w.lastT; if (!m.paused && !m.seeking && dt > 0 && dt < 3) w.run += dt; w.lastT = t; });
+      on('timeupdate progress durationchange seeked', () => { if (w.mode !== 'mini') this.tick(w); });
+      on('play pause volumechange ratechange loadedmetadata', () => this.btns(w));
+      on('waiting', () => w.el.classList.add('buf')); on('playing canplay seeked pause error', () => w.el.classList.remove('buf'));
+      on('play', () => this.wake(w));
       m.addEventListener('timeupdate', () => { const n = Date.now(); if (n - w.lastSave > 4000) this.save(w); });
       m.addEventListener('pause', () => { this.save(w); w.el.classList.add('idle0'); this.dock(); });
       m.addEventListener('play', () => { w.el.classList.remove('idle0'); this.dock(); });
@@ -1284,8 +1410,7 @@ const WM = {
         w.body.innerHTML = `<div class="ad"><div class="ai">${ico('music')}</div><div data-nt><b>${esc(it.tt || it.title)}</b><small>${esc([it.artist, it.album].filter(Boolean).join(' · ') || it.rel)}</small></div></div>`;
       }
       m.src = it.url; w.body.appendChild(m);
-      if (SET.solo && this.act && this.act !== w) m.muted = false;
-      m.play().catch(() => {});
+      this.btns(w); this.tick(w); this.ui(w); this.play(w);
     } else {
       const im = document.createElement('img'); im.className = 'pv'; im.alt = it.name; im.draggable = false;
       // picture windows keep one shape whatever the picture's own proportions are
@@ -1308,7 +1433,7 @@ const WM = {
     const it = w.item, e = document.createElement('div'); e.className = 'werr';
     e.innerHTML = `<div><b>浏览器无法播放这个文件</b><p><span data-nt>${esc(it.name)}</span><br>${it.kind === 'i' ? '浏览器不支持这种图片格式。' : '浏览器不支持它的封装或编码格式（常见于 HEVC、AC3/DTS 音轨、AVI、RMVB 等）。可以下载后用本地播放器打开，或复制链接到 IINA / VLC / Infuse 中播放。'}</p>
       <div class="acts"><a class="btn sm acc" href="${esc(it.url)}" download="${esc(it.name)}">${ico('dl')}下载</a><button class="btn sm" data-w="copy">复制链接</button></div></div>`;
-    w.el.appendChild(e);
+    w.el.appendChild(e); w.el.classList.add('bad');
   },
   wtoast(w, msg, btn, fn) {
     $$('.wtoast', w.el).forEach(e => e.remove());
@@ -1328,6 +1453,8 @@ const WM = {
   step(w, d) { const i = w.ctx.findIndex(c => c.p === w.item.p), nx = w.ctx[i + d]; if (nx) { this.load(w, nx); patchCards(w.item.p); } },
   close(w) {
     this.save(w);
+    if (PWIN) { pushState(true); window.close(); return; }
+    clearTimeout(w.uiT); if (w.ro) w.ro.disconnect();
     if (w.media) { try { w.media.pause(); w.media.removeAttribute('src'); w.media.load(); } catch (e) { /* ignore */ } }
     if (document.fullscreenElement === w.el) document.exitFullscreen().catch(() => {});
     w.el.remove(); this.wins.splice(this.wins.indexOf(w), 1);
@@ -1340,7 +1467,7 @@ const WM = {
   closeAll() { this.wins.slice().forEach(w => this.close(w)); },
 
   toggleMini(w) {
-    if (this.isFs()) return;
+    if (this.isFs() || PWIN) return;
     if (w.mode === 'mini') { w.mode = 'n'; w.r = this.clampR(w.back || this.normalRect(w)); this.apply(w, true); this.minis(); return; }
     if (w.mode === 'n') w.back = Object.assign({}, w.r);
     w.mode = 'mini'; this.minis();
@@ -1391,6 +1518,7 @@ const WM = {
     st.width = Math.round(mag ? sw : bw + mr + 8) + 'px'; st.height = Math.round(Math.max(y - gap, y0 + total) - Math.min(y0 + shift, y0) + 20) + 'px';
   },
   toggleMax(w) {
+    if (PWIN) { sizeWindow(0, 1); return; }
     if (this.isFs()) return;
     if (w.mode === 'max') { w.mode = 'n'; w.r = this.clampR(w.back || this.normalRect(w)); this.apply(w, true); return; }
     if (w.mode === 'n') w.back = Object.assign({}, w.r);
@@ -1414,7 +1542,7 @@ const WM = {
   tile() {
     const ws = this.wins, n = ws.length; if (!n) return;
     const v = this.vp(), fs = this.isFs(), pad = fs ? 0 : 10, gap = fs ? 2 : 10;
-    const area = { x: pad, y: pad, w: v.w - pad * 2, h: v.h - pad * 2 - (fs ? 0 : 70) };
+    const area = { x: pad, y: pad, w: v.w - pad * 2, h: v.h - pad * 2 - (fs ? 0 : this.dockH()) };
     let best = 1, bs = 0;
     for (let c = 1; c <= n; c++) {
       const r = Math.ceil(n / c), cw = (area.w - gap * (c - 1)) / c, ch = (area.h - gap * (r - 1)) / r, s = Math.min(cw, ch * 16 / 9);
@@ -1427,8 +1555,8 @@ const WM = {
       const row = Math.floor(i / cols), inRow = row === rows - 1 ? n - cols * (rows - 1) : cols, col = i % cols;
       const ox = (area.w - (inRow * tw + (inRow - 1) * gap)) / 2;
       const box = { x: area.x + ox + col * (tw + gap), y: area.y + oy + row * (th + gap), w: tw, h: th };
-      w.mode = 'n'; w.sized = true;
-      w.r = w.item.kind === 'a' ? this.fit(400 / 150, box) : this.fit(w.ar, box);
+      w.mode = 'n'; w.sized = true; w.szf = 0;
+      w.r = w.item.kind === 'a' ? this.fit(560 / 250, box) : this.fit(w.ar, box);
       this.apply(w, true);
     });
     this.minis();
@@ -1458,6 +1586,7 @@ const WM = {
   },
   dock() {
     let d = $('.dock', stage);
+    if (PWIN) return;
     if (!this.wins.length) { if (d) d.remove(); return; }
     if (!d) { d = document.createElement('div'); d.className = 'dock'; stage.appendChild(d); }
     const ms = this.wins.filter(w => w.media), playing = ms.some(w => !w.media.paused), fs = this.isFs();
@@ -1474,13 +1603,58 @@ const WM = {
 
   bind(w) {
     const el = w.el;
-    el.addEventListener('pointerdown', () => this.focus(w), true);
+    // selecting a window may switch its sound on; remember what the mute button showed before that
+    el.addEventListener('pointerdown', e => { w.mb = w.media ? w.media.muted : null; w.pt = e.pointerType; this.focus(w); }, true);
+    if (window.ResizeObserver) { w.ro = new ResizeObserver(() => this.ui(w)); w.ro.observe(el); }
+    el.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && w.item.kind === 'v') this.wake(w); });
+    el.addEventListener('focusin', () => this.wake(w));
+    el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !w.seeking) this.wake(w, 400); });
+    w.body.addEventListener('click', e => {
+      if (w.item.kind !== 'v' || e.target !== w.media) return;
+      const rm = $('.wrates', el);
+      if (!rm.hidden) { rm.hidden = true; return; }
+      if (el.classList.contains('nosnd')) return this.unsilence(w);
+      if (w.pt === 'touch') { if (el.classList.contains('ui')) { clearTimeout(w.uiT); el.classList.remove('ui'); } else this.wake(w, 4000); return; }
+      this.pp(w);
+    });
+    w.body.addEventListener('dblclick', e => { if (w.item.kind === 'v' && e.target === w.media && w.pt !== 'touch') this.fsWin(w); });
+    const vol = $('.wvol', el);
+    vol.addEventListener('input', () => { if (!w.media) return; el.classList.remove('nosnd'); w.vol = +vol.value; w.media.volume = w.vol; w.media.muted = !w.vol; });
+    vol.addEventListener('change', () => vol.blur());
+    if (!PIP) $('.wpip', el).remove();
+    const sk = $('.wseek', el), tip = $('.tip', sk);
+    const skAt = e => { const b = $('.tr', sk).getBoundingClientRect(); return clamp((e.clientX - b.left) / (b.width || 1), 0, 1); };
+    const skTip = f => { tip.style.left = f * 100 + '%'; tip.textContent = fmtDur(f * (w.media && w.media.duration || 0)); };
+    sk.addEventListener('pointermove', e => {
+      const m = w.media; if (!m || !m.duration) return;
+      const f = skAt(e); skTip(f);
+      if (w.seeking) { w.skf = f; $('.pl', sk).style.width = $('.kn', sk).style.left = f * 100 + '%'; if (!m.seeking) m.currentTime = f * m.duration; }
+    });
+    sk.addEventListener('pointerdown', e => {
+      const m = w.media; if (e.button !== 0 || !m || !m.duration || !isFinite(m.duration)) return;
+      e.preventDefault(); try { sk.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
+      this.leave(w); w.seeking = true; sk.classList.add('on'); w.skf = skAt(e); skTip(w.skf); m.currentTime = w.skf * m.duration;
+    });
+    const skEnd = () => { if (!w.seeking) return; w.seeking = false; sk.classList.remove('on'); const m = w.media; if (m && m.duration) { m.currentTime = w.skf * m.duration; w.lastT = m.currentTime; this.tick(w); } this.wake(w); };
+    sk.addEventListener('pointerup', skEnd); sk.addEventListener('pointercancel', skEnd);
     el.addEventListener('click', e => {
       if (w.mode === 'mini') { e.stopPropagation(); this.toggleMini(w); this.focus(w); return; }
       const b = e.target.closest('[data-w]'); if (!b) return;
       e.stopPropagation();
-      const a = b.dataset.w;
-      if (a === 'close') this.close(w); else if (a === 'mini') this.toggleMini(w); else if (a === 'max') this.toggleMax(w);
+      if (e.detail) b.blur();
+      const a = b.dataset.w, m = w.media, rm = $('.wrates', el);
+      if (a !== 'rate') rm.hidden = true;
+      if (w.item.kind !== 'i') this.wake(w);
+      if (a === 'pp') this.pp(w); else if (a === 'bk') this.skip(w, -10); else if (a === 'fw') this.skip(w, 10);
+      else if (a === 'mute') { const was = e.detail && w.mb != null ? w.mb : m.muted || !m.volume; w.mb = null; el.classList.remove('nosnd'); if (was && !m.volume) m.volume = w.vol = 1; m.muted = !was; }
+      else if (a === 'rate') rm.hidden = !rm.hidden;
+      else if (a === 'setrate') { w.rate = +b.dataset.r; m.defaultPlaybackRate = m.playbackRate = w.rate; this.btns(w); }
+      else if (a === 'pip') { (document.pictureInPictureElement === m ? document.exitPictureInPicture() : m.requestPictureInPicture()).catch(() => {}); }
+      else if (a === 'memo') this.toMemo(w);
+      else if (a === 'size') this.sizeTo(w, +b.dataset.f);
+      else if (a === 'unsil') this.unsilence(w);
+      else if (a === 'newwin') { this.save(w); const t = m ? m.currentTime : 0; if (openWindow(w.item, t) && m) m.pause(); }
+      else if (a === 'close') this.close(w); else if (a === 'mini') this.toggleMini(w); else if (a === 'max') this.toggleMax(w);
       else if (a === 'fs') this.fsWin(w); else if (a === 'prev') this.step(w, -1); else if (a === 'next') this.step(w, 1);
       else if (a === 'info') { if (document.fullscreenElement) this.exitFs(); showInfo(w.item); }
       else if (a === 'copy') { const u = location.origin + w.item.url; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('链接已复制'), () => toast(u)); }
@@ -1488,14 +1662,16 @@ const WM = {
     const bar = $('.wbar', el);
     bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) this.toggleMax(w); });
     const startMove = e => {
-      if (w.mode === 'max' || this.isFs() || document.fullscreenElement === el) return;
+      if (PWIN || this.isFs() || document.fullscreenElement === el) return;
       e.preventDefault();
-      const sx = e.clientX, sy = e.clientY, r0 = Object.assign({}, w.r); let moved = false;
+      const sx = e.clientX, sy = e.clientY; let moved = false, r0 = Object.assign({}, w.r);
       const tgt = e.currentTarget; try { tgt.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
       const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-        if (!moved) { moved = true; this.dragging = true; el.classList.add('drag'); el.classList.remove('anim'); if (w.mode === 'mini') w.mode = 'n'; }
+        if (!moved) { moved = true; this.dragging = true; el.classList.add('drag'); el.classList.remove('anim'); if (w.mode === 'mini') w.mode = 'n';
+          // a window that fills the page shrinks back to its own size under the pointer
+          if (w.mode === 'max') { const k = w.back || this.normalRect(w); w.mode = 'n'; w.r = { x: sx - k.w / 2, y: Math.max(0, sy - 24), w: k.w, h: k.h }; r0 = Object.assign({}, w.r); this.apply(w); } }
         const v = this.vp();
         w.r.x = clamp(r0.x + dx, 80 - r0.w, v.w - 80); w.r.y = clamp(r0.y + dy, 0, v.h - 44);
         el.style.left = Math.round(w.r.x) + 'px'; el.style.top = Math.round(w.r.y) + 'px';
@@ -1504,6 +1680,7 @@ const WM = {
       w.endMove = up;
       tgt.addEventListener('pointermove', mv); tgt.addEventListener('pointerup', up); tgt.addEventListener('pointercancel', up);
     };
+    $('.wgrab', el).addEventListener('pointerdown', e => { if (e.button === 0) startMove(e); });
     bar.addEventListener('pointerdown', e => { if (!e.target.closest('button') && e.button === 0) startMove(e); });
 
     // images: one finger or the mouse drags the window (pans when zoomed in), two fingers pinch,
@@ -1561,7 +1738,7 @@ const WM = {
       if (e.button !== 0) return;
       e.preventDefault(); e.stopPropagation();
       const d = h.dataset.d, sx = e.clientX, sy = e.clientY, r0 = Object.assign({}, w.r);
-      const lock = w.item.kind !== 'a' ? w.ar : 0, minW = w.item.kind === 'a' ? 260 : 200, minH = w.item.kind === 'a' ? 120 : 112;
+      const lock = w.item.kind !== 'a' ? w.ar : 0, minW = w.item.kind === 'a' ? 320 : 200, minH = w.item.kind === 'a' ? 190 : 112;
       try { h.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ } el.classList.add('drag'); el.classList.remove('anim'); this.dragging = true;
       if (w.mode === 'mini') w.mode = 'n';
       const mv = ev => {
@@ -1573,7 +1750,7 @@ const WM = {
         if (lock) { if (d === 'n' || d === 's') W = H * lock; else H = W / lock; if (W < minW) { W = minW; H = W / lock; } }
         let x = d.includes('w') ? r0.x + r0.w - W : r0.x, y = d.includes('n') ? r0.y + r0.h - H : r0.y;
         if (lock && (d === 'n' || d === 's')) x = r0.x + (r0.w - W) / 2;
-        w.r = { x, y, w: W, h: H }; w.sized = true; this.apply(w);
+        w.r = { x, y, w: W, h: H }; w.sized = true; w.szf = 0; this.apply(w);
       };
       const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); el.classList.remove('drag'); this.dragging = false; };
       h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
@@ -1626,6 +1803,30 @@ addEventListener('resize', () => {
     WM.minis();
   }, 120);
 });
+
+/* ---------- stand-alone player: the same player in a browser window of its own ---------- */
+function openWindow(it, t) {
+  const sw = screen.availWidth, sh = screen.availHeight, ar = it.w && it.h ? it.w / it.h : 16 / 9, r = WM.fit(ar, { x: 0, y: 0, w: Math.min(1440, sw * .8), h: sh * .8 });
+  const u = location.origin + location.pathname + '#/play/' + Math.floor(t || 0) + '/' + enc(it.p.slice(ROOT.length + 1));
+  // "popup" makes it a separate browser window instead of a tab
+  const x = window.open(u, '_blank', `popup=yes,width=${Math.round(r.w)},height=${Math.round(r.h)},left=${Math.round((screen.availLeft || 0) + (sw - r.w) / 2)},top=${Math.round((screen.availTop || 0) + (sh - r.h) / 2)}`);
+  if (!x) toast('浏览器拦截了新窗口，请允许本站弹出窗口', true);
+  return x;
+}
+function sizeWindow(ar, k) {
+  const sw = screen.availWidth, sh = screen.availHeight, dw = outerWidth - innerWidth, dh = outerHeight - innerHeight;
+  const r = k < 1 && ar ? WM.fit(ar, { x: 0, y: 0, w: sw * k - dw, h: sh * k - dh }) : { w: sw - dw, h: sh - dh };
+  try { resizeTo(Math.round(r.w + dw), Math.round(r.h + dh)); moveTo(Math.round((screen.availLeft || 0) + (sw - r.w - dw) / 2), Math.round((screen.availTop || 0) + (sh - r.h - dh) / 2)); } catch (e) { /* not allowed in this browser */ }
+}
+function playPage() {
+  document.body.classList.add('pwin');
+  const h = location.hash.replace(/^#\/play\//, ''), i = h.indexOf('/'); let rel = h.slice(i + 1);
+  try { rel = decodeURIComponent(rel); } catch (e) { /* keep */ }
+  const it = S.map.get(ROOT + '/' + rel);
+  if (!it) { $('#boot').hidden = false; $('#boot').innerHTML = '<div class="empty"><div><b>找不到这个视频</b><span>它可能已被移动或删除，或者服务器还在建立索引</span></div></div>'; return; }
+  const ctx = S.items.filter(x => x.kind === it.kind && x.dir === it.dir && !x.hid).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  WM.open(it, ctx, false, +h.slice(0, i) || 0);
+}
 
 /* ---------- actions ---------- */
 function ctxOf(el, it) {
@@ -1691,6 +1892,7 @@ document.addEventListener('click', e => {
     e.preventDefault();
     if (act === 'fav' && p) toggleFav(p);
     else if (act === 'info' && it) showInfo(it);
+    else if (act === 'newwin' && it) openWindow(it);
     else if (act === 'play' && it) { closeDrawer(); openItem(it, holder.closest('.card,.frow')); }
     else if (act === 'restart' && it) { closeDrawer(); openItem(it, null, true); }
     else if (act === 'reveal' && it) { closeDrawer(); go('#/files/' + enc(it.rel)); }
@@ -1731,13 +1933,13 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable);
   if (e.key === 'Escape') { const md = $('.modal'); if (md) md.close(null); else if (pop) closePop(); else if (!$('#drawer').hidden) closeDrawer(); else if (typing && tg.id === 'q') tg.blur(); return; }
-  if (typing || e.metaKey || e.ctrlKey || e.altKey || $('#app').hidden || $('.modal')) return;
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || ($('#app').hidden && !PWIN) || $('.modal')) return;
   if (e.key === '/') { e.preventDefault(); const q = $('#q'); if (q) q.focus(); return; }
   const w = WM.act, m = w && w.media;
   if (!m || tg === m) return;
-  if (e.key === ' ') { e.preventDefault(); if (m.paused) m.play().catch(() => {}); else m.pause(); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); m.currentTime = Math.min((m.duration || 1e9), m.currentTime + 10); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); m.currentTime = Math.max(0, m.currentTime - 10); }
+  if (e.key === ' ') { if (tg && tg.tagName === 'BUTTON') return; e.preventDefault(); WM.pp(w); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); WM.skip(w, 10); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); WM.skip(w, -10); }
   else if (e.key === 'm' || e.key === 'M') m.muted = !m.muted;
   else if (e.key === 'f' || e.key === 'F') WM.fsWin(w);
 });
@@ -1748,7 +1950,9 @@ async function startApp(j) {
   $('#boot').hidden = false;
   try { await Promise.all([loadLib(), pullState()]); }
   catch (e) { if (e instanceof AuthErr) return showLogin(); }
-  $('#boot').hidden = true; $('#app').hidden = false;
+  $('#boot').hidden = true;
+  if (PWIN) return playPage();
+  $('#app').hidden = false;
   renderTop(); applyLook(); route(); afterLib();
   if (S.indexing) idxT = setTimeout(() => reload(true), 20000);
 }

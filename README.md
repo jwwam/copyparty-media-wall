@@ -49,7 +49,7 @@ This is the part that file servers and most media libraries do not do: playback 
 
 ![Players shrunk into a column on the right edge, growing under the pointer, while the library stays fully visible](docs/shots/en/multi-mini.jpg)
 
-Each window has previous / next, details, shrink, fill-page, fullscreen and close. The dock at the bottom tiles the windows, toggles between "sound from the active window only" and "sound from all", and pauses or closes everything at once.
+Each window has large controls: play, back / forward 10 seconds, previous / next, volume, speed, picture-in-picture, shrink, fullscreen and close. Hold the round button at the top centre to drag the window, press the one beside it to return to the remembered position, and use **1/4 · 1/2 · 3/4 · 1** at the top right to size the player to that share of the page. The ↗ button (also on every video card) plays the video in a browser window of its own. The dock at the bottom tiles the windows, toggles between "sound from the active window only" and "sound from all", and pauses or closes everything at once.
 
 ## Also a shared file space
 
