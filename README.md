@@ -12,7 +12,7 @@
 
 ![Four videos playing at once: windows are dragged and resized over the library, then one click on Tile spreads them into a video wall](docs/shots/multi-video.gif)
 
-<sub>Recorded from the real page: every window is a playing video. Drag them anywhere, resize them, then press <b>Tile</b>.</sub>
+<sub>Recorded from the real page: every window is a playing video. Drag them by the round button, size them with 1/4 or 1/2 or by a corner, then press <b>Tile</b>.</sub>
 
 > Built on top of **[copyparty](https://github.com/9001/copyparty)** by [9001](https://github.com/9001) — the portable file server that does all the real work here (storage, indexing, thumbnails, accounts). This project is only a set of static pages that talk to copyparty's stock HTTP API. If you find it useful, go star copyparty first.
 
@@ -76,7 +76,7 @@ Right-click a file or folder (or select several files and press **Share**) to cr
 | | |
 |---|---|
 | ![Video wall with filters](docs/shots/en/videos.jpg) Video wall and filters | ![Details](docs/shots/en/detail.jpg) Details and watch progress |
-| ![File management](docs/shots/en/files.jpg) File management with multi-select | ![Resume playback](docs/shots/player.jpg) Resume where you left off (中文 interface) |
+| ![File management](docs/shots/en/files.jpg) File management with multi-select | ![The player](docs/shots/en/player.jpg) The player: large controls, remembered position, size presets |
 
 Every video and picture in these screenshots was drawn by a script for this demo (people, street, food, sky, sea); no real films are shown.
 

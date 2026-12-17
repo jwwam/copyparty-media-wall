@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 NAME=copyparty-media-wall
 OUT=dist
 APP="$OUT/$NAME/Copyparty.app"
+# the launcher replaces a running older version only if this differs, so both files must agree
+V=$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' app/wall-helper.py)
+grep -q "property helperVer : \"$V\"" macos/Copyparty.applescript || { echo "helperVer in Copyparty.applescript is not $V"; exit 1; }
 rm -rf "$OUT"
 mkdir -p "$OUT/$NAME"
 osacompile -o "$APP" macos/Copyparty.applescript
