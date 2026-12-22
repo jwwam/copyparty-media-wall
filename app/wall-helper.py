@@ -11,7 +11,7 @@ import urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "helper-1.6.0"  # raise with every release: a running older copy is replaced only when this differs
+VERSION = "helper-1.7.0"  # raise with every release: a running older copy is replaced only when this differs
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("WALL_HELPER_PORT", "3924"))
 CPP_PORT = int(os.environ.get("WALL_PORT", "3923"))

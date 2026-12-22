@@ -64,6 +64,11 @@ const IC = {
   memo: '<path d="M4.500 12.500a7.500 7.500 0 1 0 2.300-5.400L4.200 9.500"/><path d="M4.200 4.700v4.800H9M12 8.500v4.300l3 1.700"/>',
   mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m15.500 9.500 5 5M20.500 9.500l-5 5"/>',
   pip: '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 8.500 5.500 4.500M13 9v4H8.500"/>',
+  send: '<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.400-2.500-3.600-5.300-3.600-8.500s1.200-6 3.600-8.500z"/>',
+  pc: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  tablet: '<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   more: '<circle cx="5.500" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18.500" cy="12" r="1.300"/>',
 };
 const ico = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
@@ -105,6 +110,17 @@ const I18N = (() => {
   const D = {
     '影音库': 'Media Wall', '输入访问密码，进入你的私人影音墙': 'Enter the access password to open your private media wall', '访问密码': 'Access password', '显示密码': 'Show password', '进 入': 'Enter',
     '文件服务由 copyparty 提供': 'File service powered by copyparty', '密码不正确': 'Wrong password', '密码不正确（连续输错多次会被服务器暂时封禁）': 'Wrong password (too many wrong attempts get you banned by the server for a while)', '无法连接服务器，请稍后再试': 'Cannot reach the server, please try again later',
+    '互传': 'Transfer', '在自己的设备之间传文字和文件，或发布到公共中心': 'Send text and files between your devices, or post to the shared board', '本设备': 'This device', '修改本设备的名称': 'Rename this device', '发到哪里': 'Send to',
+    '公共中心': 'Shared board', '所有设备都能看到': 'Visible on every device', '在线': 'Online', '从列表里移除': 'Remove from the list', '复制地址': 'Copy address', '地址已复制': 'Address copied',
+    '在手机、平板或另一台电脑的浏览器里打开这台电脑的局域网地址（管理页面上有）并登录，它就会自动出现在这里。': 'Open this computer’s LAN address (shown on the control page) in the browser of a phone, tablet or another computer and log in: it then appears here by itself.',
+    '在手机、平板或另一台电脑的浏览器里打开': 'In the browser of a phone, tablet or another computer, open', '并登录，它就会自动出现在这里。': 'and log in: it then appears here by itself.',
+    '添加文件': 'Add files', '隐藏内容': 'Hide text', '发出后默认不显示文字，点眼睛按钮才显示，适合账号这类信息': 'The text stays hidden until the eye button is pressed; meant for things like account details', '发送': 'Send', '发布到公共中心': 'Post to the shared board',
+    '输入要共享的文字；也可以把文件拖进来，或直接粘贴截图': 'Type the text to share; you can also drop files here or paste a screenshot', '发给我的': 'Sent to me', '我发出的': 'Sent by me', '发给本设备': 'To this device', '发给': 'To',
+    '内容已隐藏，点眼睛按钮显示；不显示也可以直接复制': 'Hidden. Press the eye button to show it; Copy works without showing it', '复制': 'Copy', '复制这一行': 'Copy this line', '显示 / 隐藏内容': 'Show / hide the text', '打包下载': 'Download as zip', '移除': 'Remove',
+    '这里还没有内容': 'Nothing here yet', '在上面输入文字或添加文件，发到公共中心或某台设备': 'Type some text or add files above, then send to the shared board or to a device', '内容保存在运行服务的那台电脑上，登录过的设备都能看到': 'Kept on the computer that runs the service; every logged-in device can see it',
+    '这里暂时用不了': 'Not available here', '服务器的配置里需要一个可写的 /.wallstate 目录': 'The server configuration needs a writable /.wallstate volume', '已复制': 'Copied', '复制失败，请手动选中文字复制': 'Could not copy; please select the text and copy it yourself',
+    '先输入文字或添加文件': 'Type some text or add a file first', '已发布到公共中心': 'Posted to the shared board', '已删除': 'Deleted', '查看': 'Show', '刚刚': 'just now', '本设备的名称': 'Name of this device', '保存': 'Save',
+    '其他设备在“互传”里看到的就是这个名称。': 'This is the name other devices see under “Transfer”.', '网络中断': 'connection lost', '文件没有保存下来': 'the files were not stored',
     '首页': 'Home', '视频': 'Videos', '图片': 'Images', '音乐': 'Music', '收藏': 'Favourites', '文件夹': 'Folders', '目录': 'Library', '退出登录': 'Log out',
     '搜索影片、图片、音乐…': 'Search videos, images, music…', '清除': 'Clear', '重新扫描媒体库': 'Reload library', '设置': 'Settings', '已看完': 'Watched', '详情': 'Details', '取消收藏': 'Remove favourite', '文件': 'file',
     '服务器正在建立媒体索引，暂时只显示部分内容；稍后点右上角的刷新按钮即可看到全部。': 'The server is still indexing your media, so only part of it is shown. Use the reload button at the top right in a moment to see everything.',
@@ -144,6 +160,16 @@ const I18N = (() => {
   const dur = s => s.replace(/(\d+) 小时/g, '$1 h').replace(/(\d+) 分钟/g, '$1 min').replace(/(\d+) 秒/g, '$1 s');
   const kind = { '视频': 'videos', '图片': 'images', '音乐': 'music' }, tr = x => D[x] || x, pl = (n, w) => n + ' ' + w + (String(n) === '1' ? '' : 's');
   const R = [
+    [/^(\d+) (分钟|小时|天)前(在线)?$/, m => (m[3] ? 'Online ' : '') + m[1] + ({ '分钟': ' min', '小时': ' h', '天': ' d' })[m[2]] + ' ago'],
+    [/^(\d{4}-\d\d-\d\d)在线$/, m => 'Online ' + m[1]],
+    [/^刚刚在线$/, () => 'Online just now'],
+    [/^发给 (.+)$/, m => 'Send to ' + m[1]],
+    [/^已发给 (.+)$/, m => 'Sent to ' + m[1]],
+    [/^「(.*)」发来了新内容$/, m => '“' + m[1] + '” sent you something'],
+    [/^收到 (\d+) 条新内容$/, m => m[1] + ' new items for this device'],
+    [/^共 (\d+) 条，文件占用 (.+)$/, m => pl(m[1], 'item') + ', files take ' + m[2]],
+    [/^(发送|删除)失败：(.*)$/, m => (m[1] === '发送' ? 'Could not send: ' : 'Could not delete: ') + tr(m[2])],
+    [/^将删除这条内容(?:和它的 (\d+) 个文件)?，所有设备上都会消失。此操作无法撤销。$/, m => 'This deletes the item' + (m[1] ? ' and its ' + pl(m[1], 'file') : '') + ' on every device. It cannot be undone.'],
     [/^(?:\d+ 小时(?: \d+ 分钟)?|\d+ 分钟|\d+ 秒)$/, m => dur(m[0])],
     [/^(\d+ 小时(?: \d+ 分钟)?|\d+ 分钟|\d+ 秒)（([\d:]+)）$/, m => dur(m[1]) + ' (' + m[2] + ')'],
     [/^剩余 (.+)$/, m => dur(m[1]) + ' left'],
@@ -572,17 +598,18 @@ async function logout() {
 }
 
 /* ---------- shell ---------- */
-const NAV = [['home', '首页', 'home'], ['videos', '视频', 'film'], ['images', '图片', 'image'], ['music', '音乐', 'music'], ['fav', '收藏', 'heart'], ['files', '文件夹', 'folder']];
+const NAV = [['home', '首页', 'home'], ['videos', '视频', 'film'], ['images', '图片', 'image'], ['music', '音乐', 'music'], ['fav', '收藏', 'heart'], ['files', '文件夹', 'folder'], ['hub', '互传', 'send']];
 function renderSide() {
   const n = { videos: 0, images: 0, music: 0, fav: 0 };
   for (const it of S.items) {
     if (it.kind === 'v') n.videos++; else if (it.kind === 'i' && !it.hid) n.images++; else if (it.kind === 'a') n.music++;
     if (isFav(it.p)) n.fav++;
   }
+  n.hub = HUB.unread;
   const cur = S.view === 'search' ? '' : S.view;
   $('#side').innerHTML = `
     <div class="brand"><div class="logo">${PLAY}</div>影音库</div>
-    ${NAV.map(([k, l, i]) => `<a class="nav${cur === k && !(k === 'files' && S.dir) ? ' on' : ''}" href="#/${k}">${ico(i)}<span>${l}</span>${n[k] != null && n[k] ? `<span class="n">${n[k]}</span>` : ''}</a>`).join('')}
+    ${NAV.map(([k, l, i]) => `<a class="nav${cur === k && !(k === 'files' && S.dir) ? ' on' : ''}" href="#/${k}">${ico(i)}<span>${l}</span>${n[k] != null && n[k] ? `<span class="n${k === 'hub' ? ' hot' : ''}">${n[k]}</span>` : ''}</a>`).join('')}
     ${S.tops.length ? `<div class="sep"></div><div class="lab">目录</div><div class="tops">${S.tops.map(t => `<a class="nav${S.view === 'files' && (S.dir === t || S.dir.startsWith(t + '/')) ? ' on' : ''}" href="#/files/${enc(t)}">${ico('folder')}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</span></a>`).join('')}</div>` : ''}
     <div class="grow"></div>
     <div class="who"><div class="av">${esc((S.user || '?').slice(0, 1).toUpperCase())}</div><div class="nm" data-nt>${esc(S.user)}</div><button class="icb" data-act="logout" title="退出登录">${ico('out')}</button></div>`;
@@ -610,7 +637,7 @@ function route() {
   const h = decodeURI(location.hash.replace(/^#\/?/, '')) || 'home';
   const i = h.indexOf('/');
   let v = i < 0 ? h : h.slice(0, i), rest = i < 0 ? '' : h.slice(i + 1);
-  if (!['home', 'videos', 'images', 'music', 'fav', 'files', 'search'].includes(v)) v = 'home';
+  if (!['home', 'videos', 'images', 'music', 'fav', 'files', 'search', 'hub'].includes(v)) v = 'home';
   try { rest = decodeURIComponent(rest); } catch (e) { /* keep */ }
   if (v === 'search' && !S.q) v = 'home';
   const changed = v !== S.view || rest !== S.dir;
@@ -630,7 +657,7 @@ function render() {
   renderSide(); applyLook();
   const v = $('#view');
   v.classList.toggle('selecting', S.selMode && S.view === 'files');
-  ({ home: viewHome, videos: () => viewWall('v'), images: () => viewWall('i'), music: () => viewWall('a'), fav: viewFav, files: viewFiles, search: viewSearch }[S.view] || viewHome)(v);
+  ({ home: viewHome, videos: () => viewWall('v'), images: () => viewWall('i'), music: () => viewWall('a'), fav: viewFav, files: viewFiles, search: viewSearch, hub: viewHub }[S.view] || viewHome)(v);
 }
 
 /* ---------- cards ---------- */
@@ -1907,6 +1934,7 @@ document.addEventListener('click', e => {
     else if (act === 'reload') reload();
     else if (act === 'logout') logout();
     else if (act === 'upload') $('#upfile').click();
+    else if (act.startsWith('hub-')) HUB.act(act, a);
     else if (act === 'mkdir') opMkdir();
     else if (act === 'libs') showLibs();
     else if (act === 'selmode') { S.selMode = !S.selMode; S.sel.clear(); render(); }
@@ -1944,6 +1972,279 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F') WM.fsWin(w);
 });
 
+/* ---------- hub: devices, sending between them, the shared board ---------- */
+// Everything is kept as plain files in the state volume, so copyparty needs no extra setup:
+//   hub/dev/<id>.json   one per browser, rewritten every 20 s while its page is visible (= online)
+//   hub/msg/<id>.json   one per post or transfer; "to" is "all" (shared board) or a device id
+//   hub/files/<id>/     the files attached to that record
+const HUB_URL = '/.wallstate/hub/';
+const hreq = (p, o) => fetch(HUB_URL + p, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, o));
+const hrand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+function guessDev() {
+  const u = navigator.userAgent, touchMac = /Macintosh/.test(u) && navigator.maxTouchPoints > 1;
+  const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || touchMac ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Device';
+  const br = /Edg\//.test(u) ? 'Edge' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '';
+  const kind = os === 'iPhone' || (os === 'Android' && /Mobile/.test(u)) ? 'phone' : os === 'iPad' || os === 'Android' ? 'tablet' : 'pc';
+  return { name: os + (br ? ' · ' + br : ''), kind };
+}
+// The page is usually opened over plain http in the LAN, where navigator.clipboard does not exist: copy through a hidden field first.
+function copyStr(txt, okMsg) {
+  const done = ok => toast(ok ? (okMsg || '已复制') : '复制失败，请手动选中文字复制', !ok);
+  const legacy = () => {
+    const a = document.createElement('textarea'); a.value = txt; a.setAttribute('readonly', '');
+    a.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;font-size:16px';
+    document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, txt.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ }
+    a.remove(); return ok;
+  };
+  if (legacy()) return done(true);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => done(true), () => done(false));
+  else done(false);
+}
+const hubLink = s => s.split(/(https?:\/\/[^\s<>"']+)/).map((p, i) => i % 2 ? `<a href="${esc(p)}" target="_blank" rel="noopener noreferrer">${esc(p)}</a>` : esc(p)).join('');
+const HUB = {
+  me: null, ok: null, started: false, polling: false, busy: false, devs: [], msgs: [], vis: [], now: 0, mc: new Map(), dc: new Map(),
+  to: 'all', tab: 'all', files: [], draft: '', hide: false, seen: lsGet('wall.hubseen', 0) || 0, mark: 0, told: new Set(), open: new Set(), unread: 0, last: {},
+  init() {
+    let me = lsGet('wall.dev', null);
+    if (!me || !/^[a-z0-9]{10}$/.test(me.id || '') || !me.name) { me = Object.assign({ id: hrand(10) }, guessDev()); lsSet('wall.dev', me); }
+    HUB.me = me;
+  },
+  start() {
+    if (HUB.started) return; HUB.started = true;
+    HUB.beat().then(() => HUB.poll());
+    setInterval(() => { if (!document.hidden) HUB.beat(); }, 20000);
+    const loop = () => setTimeout(async () => { if (!document.hidden) await HUB.poll(); loop(); }, S.view === 'hub' ? 4000 : 15000);
+    loop();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) HUB.beat(true); else HUB.beat().then(() => HUB.poll()); });
+    addEventListener('pagehide', () => HUB.beat(true));
+  },
+  async beat(off) {
+    if (HUB.ok === false) return;
+    const m = HUB.me, b = { id: m.id, name: m.name, kind: m.kind }; if (off) b.off = 1;
+    try {
+      const r = await hreq('dev/' + m.id + '.json', { method: 'PUT', keepalive: !!off, headers: { Replace: '1', 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+      if (r.status === 401 || r.status === 403) HUB.ok = false;
+    } catch (e) { /* offline */ }
+  },
+  async ls(dir) {
+    const r = await hreq(dir + '/?ls');
+    const now = Date.parse(r.headers.get('date') || '') / 1000 || Date.now() / 1000;   // the server's clock: devices' own clocks may differ
+    if (r.status === 404) return { now, files: [] };
+    if (r.status === 401 || r.status === 403 || (r.ok && !(r.headers.get('content-type') || '').includes('json'))) throw new AuthErr('auth');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return { now, files: (await r.json()).files || [] };
+  },
+  clean(j, id) {
+    if (!j || typeof j !== 'object' || !j.from || !/^[a-z0-9]{10}$/.test(j.from.id || '') || typeof j.to !== 'string') return null;
+    const k = x => ['pc', 'phone', 'tablet'].includes(x) ? x : 'pc';
+    const files = (Array.isArray(j.files) ? j.files : []).filter(f => f && typeof f.n === 'string' && f.n && !/[\/\\]/.test(f.n)).slice(0, 200).map(f => ({ n: f.n, sz: +f.sz || 0 }));
+    const text = typeof j.text === 'string' ? j.text.slice(0, 20000) : '';
+    if (!text && !files.length) return null;
+    return { id, from: { id: j.from.id, name: String(j.from.name || '').slice(0, 40) || j.from.id, kind: k(j.from.kind) }, to: j.to, toName: String(j.toName || '').slice(0, 40), text, hide: !!j.hide, files };
+  },
+  async poll() {
+    if (HUB.ok === false || HUB.polling) return;
+    HUB.polling = true;
+    try {
+      const [d, m] = await Promise.all([HUB.ls('dev'), HUB.ls('msg')]);
+      const now = HUB.now = d.now, devs = [];
+      await Promise.all(d.files.map(async f => {
+        const id = f.href.split('?')[0].replace(/\.json$/, '');
+        if (!/^[a-z0-9]{10}$/.test(id) || id === HUB.me.id) return;
+        if (now - f.ts > 30 * 86400) { hreq('dev/' + id + '.json?delete', { method: 'POST' }).catch(() => {}); return; }   // not seen for a month
+        let c = HUB.dc.get(id);
+        if (!c || c.sz !== f.sz || now - c.at > 60) {
+          try {
+            const j = await (await hreq('dev/' + id + '.json')).json();
+            c = { sz: f.sz, at: now, name: String(j.name || '').slice(0, 40) || id, kind: ['pc', 'phone', 'tablet'].includes(j.kind) ? j.kind : 'pc', off: !!j.off };
+            HUB.dc.set(id, c);
+          } catch (e) { if (!c) return; }
+        }
+        devs.push({ id, name: c.name, kind: c.kind, ts: f.ts, on: !c.off && now - f.ts < 50 });
+      }));
+      const mf = m.files.map(f => ({ id: f.href.split('?')[0].replace(/\.json$/, ''), ts: f.ts })).filter(f => /^[a-z0-9]{8,24}$/.test(f.id))
+        .sort((a, b) => b.ts - a.ts || (a.id < b.id ? 1 : -1)).slice(0, 200);
+      const got = await Promise.all(mf.map(async f => {
+        let c = HUB.mc.get(f.id);
+        if (!c) {
+          try { c = HUB.clean(await (await hreq('msg/' + f.id + '.json')).json(), f.id); if (c) HUB.mc.set(f.id, c); }
+          catch (e) { /* still being written: next round */ }
+        }
+        return c ? Object.assign({ ts: f.ts }, c) : null;
+      }));
+      const live = new Set(mf.map(f => f.id));
+      for (const k of HUB.mc.keys()) if (!live.has(k)) HUB.mc.delete(k);
+      HUB.devs = devs.sort((a, b) => (b.on - a.on) || (b.ts - a.ts));
+      HUB.msgs = got.filter(Boolean);
+      HUB.ok = true;
+    } catch (e) { if (e instanceof AuthErr) HUB.ok = false; }
+    HUB.polling = false;
+    HUB.after();
+  },
+  after() {
+    const me = HUB.me.id, mine = x => x.from.id === me;
+    HUB.vis = HUB.msgs.filter(x => x.to === 'all' || x.to === me || mine(x));
+    const fresh = HUB.vis.filter(x => !mine(x) && x.ts > HUB.seen), viewing = S.view === 'hub' && !document.hidden;
+    const direct = fresh.filter(x => x.to === me && !HUB.told.has(x.id));
+    if (direct.length && !viewing) {
+      direct.forEach(x => HUB.told.add(x.id));
+      HUB.notice(direct.length === 1 ? '「' + direct[0].from.name + '」发来了新内容' : '收到 ' + direct.length + ' 条新内容');
+    }
+    if (viewing && fresh.length) { HUB.seen = Math.max.apply(null, fresh.map(x => x.ts)); lsSet('wall.hubseen', HUB.seen); }
+    const n = viewing ? 0 : fresh.length;
+    if (n !== HUB.unread) { HUB.unread = n; renderSide(); }
+    if (S.view === 'hub') HUB.paint();
+  },
+  notice(msg) {
+    const el = document.createElement('button'); el.className = 'toast hnote';
+    el.innerHTML = ico('send') + '<span data-nt></span><b>查看</b>'; $('span', el).textContent = I18N.t(msg);
+    el.onclick = () => { el.remove(); HUB.tab = 'in'; go('#/hub'); };
+    $('#toasts').appendChild(el); setTimeout(() => el.remove(), 12000);
+  },
+  ago(ts) {
+    const s = Math.max(0, HUB.now - ts);
+    return s < 90 ? '刚刚' : s < 3600 ? Math.round(s / 60) + ' 分钟前' : s < 86400 ? Math.round(s / 3600) + ' 小时前' : s < 86400 * 30 ? Math.round(s / 86400) + ' 天前' : fmtDate(ts);
+  },
+  put(id, html) { const el = $('#' + id); if (el && HUB.last[id] !== html) { HUB.last[id] = html; el.innerHTML = html; } },
+  paint() {
+    if (!$('#hubfeed')) return;
+    const me = HUB.me.id, dv = HUB.devs;
+    if (HUB.to !== 'all' && !dv.some(d => d.id === HUB.to)) HUB.to = 'all';
+    const tgt = (id, icon, name, st, on, nt, x) => `<div class="hdev${HUB.to === id ? ' sel' : ''}${on ? ' on' : ''}" data-act="hub-to" data-id="${id}" role="button" tabindex="0"><span class="hav">${ico(icon)}</span><span class="hn"><b${nt ? ' data-nt' : ''}>${esc(name)}</b><i>${st}</i></span>${x || ''}</div>`;
+    const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    HUB.put('hubdevs', tgt('all', 'globe', '公共中心', '所有设备都能看到', true) +
+      dv.map(d => tgt(d.id, d.kind, d.name, d.on ? '在线' : HUB.ago(d.ts) + '在线', d.on, true, d.on ? '' : `<button class="icb hx" data-act="hub-forget" data-id="${d.id}" title="${esc(I18N.t('从列表里移除'))}">${ico('x')}</button>`)).join('') +
+      (dv.length ? '' : `<div class="hhint">${ico('info')}<span>${local ? '在手机、平板或另一台电脑的浏览器里打开这台电脑的局域网地址（管理页面上有）并登录，它就会自动出现在这里。' : `在手机、平板或另一台电脑的浏览器里打开 <b data-nt>${esc(location.origin)}</b> 并登录，它就会自动出现在这里。`}</span>${local ? '' : '<button class="btn sm" data-act="hub-addr">复制地址</button>'}</div>`));
+    const sb = $('#hubsend'), td = dv.find(d => d.id === HUB.to);
+    if (sb) { const l = td ? '发给 ' + td.name : '发布到公共中心'; if (sb.dataset.l !== l) { sb.dataset.l = l; sb.textContent = I18N.t(l); } }
+    const inbox = HUB.vis.filter(x => x.to === me && x.from.id !== me), nin = inbox.filter(x => x.ts > HUB.mark).length;
+    HUB.put('hubtabs', [['all', '全部'], ['pub', '公共中心'], ['in', '发给我的'], ['out', '我发出的']].map(([k, l]) => `<button class="${HUB.tab === k ? 'on' : ''}" data-act="hub-tab" data-v="${k}">${l}${k === 'in' && nin ? `<em>${nin}</em>` : ''}</button>`).join(''));
+    const list = HUB.vis.filter(x => HUB.tab === 'pub' ? x.to === 'all' : HUB.tab === 'in' ? x.to === me && x.from.id !== me : HUB.tab === 'out' ? x.from.id === me : true);
+    const tip = esc(I18N.t('复制这一行'));
+    HUB.put('hubfeed', list.length ? list.map(x => {
+      const mine = x.from.id === me, lines = x.text.split('\n'), multi = lines.filter(l => l.trim()).length > 1 && lines.length <= 40, masked = x.hide && !HUB.open.has(x.id);
+      const toDev = dv.find(d => d.id === x.to);
+      const dest = x.to === 'all' ? `${ico('globe')}公共中心` : x.to === me ? `${ico('chev')}发给本设备` : `${ico('chev')}发给 <span data-nt>${esc(toDev ? toDev.name : x.toName || x.to)}</span>`;
+      const body = !x.text ? '' : masked ? `<div class="htx mask">${ico('lock')}内容已隐藏，点眼睛按钮显示；不显示也可以直接复制</div>`
+        : multi ? `<div class="htx" data-nt>${lines.map((l, i) => l.trim() ? `<div class="hl"><span>${hubLink(l)}</span><button class="icb" data-act="hub-copyl" data-i="${i}" title="${tip}">${ico('copy')}</button></div>` : '<div class="hl e"></div>').join('')}</div>`
+          : `<div class="htx" data-nt>${hubLink(x.text)}</div>`;
+      const base = HUB_URL + 'files/' + x.id + '/';
+      const fs = x.files.length ? `<div class="hfs">${x.files.map(f => {
+        const u = base + encodeURIComponent(f.n), ext = f.n.slice(f.n.lastIndexOf('.') + 1).toLowerCase(), img = IX.has(ext);
+        return `<a class="hf" href="${esc(u)}?dl" download="${esc(f.n)}" title="下载">${img ? `<img loading="lazy" src="${esc(u)}?th=jf" alt="" onerror="this.remove()">` : ico('file')}<span class="fn" data-nt>${esc(f.n)}</span><span class="fz">${fmtSize(f.sz)}</span>${ico('dl')}</a>`;
+      }).join('')}${x.files.length > 1 ? `<a class="hf zip" href="${base}?zip" download="files.zip">${ico('zip')}<span class="fn">打包下载</span></a>` : ''}</div>` : '';
+      return `<div class="hmsg${mine ? ' mine' : ''}${!mine && x.ts > HUB.mark ? ' new' : ''}${x.to !== 'all' ? ' direct' : ''}" data-id="${x.id}">
+        <div class="hh"><span class="hav">${ico(x.from.kind)}</span><b${mine ? '' : ' data-nt'}>${mine ? '本设备' : esc(x.from.name)}</b><span class="hd">${dest}</span><span class="ht">${HUB.ago(x.ts)}</span><span class="sp"></span>
+          ${x.text ? `<button class="btn sm" data-act="hub-copy">${ico('copy')}复制</button>` : ''}${x.hide && x.text ? `<button class="icb${masked ? '' : ' on'}" data-act="hub-eye" title="显示 / 隐藏内容">${ico('eye')}</button>` : ''}<button class="icb" data-act="hub-del" title="删除">${ico('trash')}</button></div>
+        ${body}${fs}</div>`;
+    }).join('') : empty('send', '这里还没有内容', '在上面输入文字或添加文件，发到公共中心或某台设备'));
+    const total = HUB.msgs.reduce((a, x) => a + x.files.reduce((b, f) => b + f.sz, 0), 0);
+    HUB.put('hubfoot', HUB.msgs.length ? `<span>共 ${HUB.msgs.length} 条，文件占用 ${fmtSize(total)}</span><span>内容保存在运行服务的那台电脑上，登录过的设备都能看到</span>` : '');
+  },
+  paintAtt() {
+    const el = $('#hubatt'); if (!el) return;
+    el.innerHTML = HUB.files.map((f, i) => `<span class="hat">${ico('file')}<span class="fn" data-nt>${esc(f.name)}</span><span class="fz">${fmtSize(f.size)}</span><button class="icb" data-act="hub-rm" data-i="${i}" title="移除">${ico('x')}</button></span>`).join('');
+  },
+  add(fl) { for (const f of Array.from(fl || [])) if (HUB.files.length < 200) HUB.files.push(f); HUB.paintAtt(); },
+  upload(id, f, i, n, bar) {
+    return new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      bar.firstChild.textContent = `正在上传 ${i} / ${n}：${f.name}`; $('i', bar).style.width = '0';
+      x.open('PUT', HUB_URL + 'files/' + id + '/' + encodeURIComponent(f.name));
+      x.upload.onprogress = e => { if (e.lengthComputable) $('i', bar).style.width = (e.loaded / e.total * 100).toFixed(1) + '%'; };
+      x.onload = () => x.status < 300 ? res() : rej(new Error(x.status === 403 ? '没有权限执行这个操作' : 'HTTP ' + x.status));
+      x.onerror = () => rej(new Error('网络中断'));
+      x.send(f);
+    });
+  },
+  async send() {
+    if (HUB.busy) return;
+    const tx = $('#hubtx'), text = (tx ? tx.value : HUB.draft).replace(/\r\n?/g, '\n').replace(/\s+$/, ''), files = HUB.files.slice();
+    if (!text.trim() && !files.length) { toast('先输入文字或添加文件', true); if (tx) tx.focus(); return; }
+    const id = Date.now().toString(36) + hrand(5), td = HUB.devs.find(d => d.id === HUB.to), to = td ? td.id : 'all', sb = $('#hubsend');
+    HUB.busy = true; if (sb) sb.disabled = true;
+    let bar = null;
+    try {
+      let stored = [];
+      if (files.length) {
+        bar = document.createElement('div'); bar.className = 'upbar'; bar.innerHTML = '<div></div><div class="pb"><i style="width:0"></i></div>'; document.body.appendChild(bar);
+        for (let i = 0; i < files.length; i++) await HUB.upload(id, files[i], i + 1, files.length, bar);
+        // the server may have adjusted a name (same name twice, characters the disk refuses): record what is really there
+        stored = (await HUB.ls('files/' + id)).files.map(f => { const h = f.href.split('?')[0]; let n; try { n = decodeURIComponent(h); } catch (e) { n = h; } return { n, sz: f.sz }; });
+        if (!stored.length) throw new Error('文件没有保存下来');
+      }
+      const rec = { v: 1, from: HUB.me, to, toName: td ? td.name : '', text, hide: HUB.hide && !!text, files: stored };
+      const r = await hreq('msg/' + id + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+      if (!r.ok) throw new Error(r.status === 403 ? '没有权限执行这个操作' : 'HTTP ' + r.status);
+      HUB.files = []; HUB.draft = ''; if (tx) tx.value = ''; HUB.paintAtt();
+      HUB.hide = false; const hk = $('#hubcomp .hk'); if (hk) hk.classList.remove('on');   // hiding applies to one message, so the next one is not hidden by surprise
+      toast(td ? '已发给 ' + td.name : '已发布到公共中心');
+    } catch (e) {
+      if (files.length) hreq('files/' + id + '?delete', { method: 'POST' }).catch(() => {});
+      toast('发送失败：' + e.message, true);
+    }
+    if (bar) bar.remove();
+    HUB.busy = false; if (sb) sb.disabled = false;
+    HUB.poll();
+  },
+  async act(act, a) {
+    const box = a.closest('.hmsg'), x = box && HUB.msgs.find(m => m.id === box.dataset.id);
+    if (act === 'hub-to') { HUB.to = a.dataset.id; HUB.paint(); const t = $('#hubtx'); if (t && canHover) t.focus(); }
+    else if (act === 'hub-tab') { HUB.tab = a.dataset.v; HUB.paint(); }
+    else if (act === 'hub-pick') $('#hubfile').click();
+    else if (act === 'hub-rm') { HUB.files.splice(+a.dataset.i, 1); HUB.paintAtt(); }
+    else if (act === 'hub-hide') { HUB.hide = !HUB.hide; a.classList.toggle('on', HUB.hide); }
+    else if (act === 'hub-send') HUB.send();
+    else if (act === 'hub-addr') copyStr(location.origin + '/', '地址已复制');
+    else if (act === 'hub-copy' && x) copyStr(x.text);
+    else if (act === 'hub-copyl' && x) copyStr((x.text.split('\n')[+a.dataset.i] || '').trim());
+    else if (act === 'hub-eye' && x) { if (HUB.open.has(x.id)) HUB.open.delete(x.id); else HUB.open.add(x.id); HUB.paint(); }
+    else if (act === 'hub-forget') { HUB.dc.delete(a.dataset.id); HUB.devs = HUB.devs.filter(d => d.id !== a.dataset.id); HUB.paint(); hreq('dev/' + a.dataset.id + '.json?delete', { method: 'POST' }).catch(() => {}); }
+    else if (act === 'hub-rename') {
+      const n = await askText('本设备的名称', HUB.me.name, '保存', '其他设备在“互传”里看到的就是这个名称。');
+      if (n) { HUB.me.name = n.slice(0, 40); lsSet('wall.dev', HUB.me); HUB.beat(); render(); }
+    } else if (act === 'hub-del' && x) {
+      if (!await askConfirm('删除确认', '将删除这条内容' + (x.files.length ? '和它的 ' + x.files.length + ' 个文件' : '') + '，所有设备上都会消失。此操作无法撤销。', '删除')) return;
+      try {
+        if (x.files.length) { const r = await hreq('files/' + x.id + '?delete', { method: 'POST' }); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); }
+        await apiPost(HUB_URL + 'msg/' + x.id + '.json?delete');
+        HUB.mc.delete(x.id); HUB.msgs = HUB.msgs.filter(m => m.id !== x.id); HUB.after(); toast('已删除');
+      } catch (e) { toast('删除失败：' + e.message, true); }
+    }
+  },
+};
+HUB.init();
+function viewHub(v) {
+  HUB.mark = HUB.seen; HUB.last = {};
+  const head = '<div class="ptitle"><h1>互传</h1><span>在自己的设备之间传文字和文件，或发布到公共中心</span></div>';
+  if (HUB.ok === false) { v.innerHTML = head + empty('send', '这里暂时用不了', '服务器的配置里需要一个可写的 /.wallstate 目录'); return; }
+  v.innerHTML = `<div class="hub">${head}
+    <div class="hme">${ico(HUB.me.kind)}<span>本设备</span><b data-nt>${esc(HUB.me.name)}</b><button class="icb" data-act="hub-rename" title="修改本设备的名称">${ico('edit')}</button></div>
+    <h2 class="sec">发到哪里</h2>
+    <div class="hdevs" id="hubdevs"></div>
+    <div class="hcomp" id="hubcomp">
+      <textarea id="hubtx" rows="3" maxlength="20000" spellcheck="false"></textarea>
+      <div class="hatts" id="hubatt"></div>
+      <div class="hca"><button class="btn sm" data-act="hub-pick">${ico('plus')}添加文件</button><button class="btn sm hk${HUB.hide ? ' on' : ''}" data-act="hub-hide" title="发出后默认不显示文字，点眼睛按钮才显示，适合账号这类信息">${ico('lock')}隐藏内容</button><span class="sp"></span><button class="btn sm acc" data-act="hub-send" id="hubsend">发送</button></div>
+      <input type="file" id="hubfile" multiple hidden>
+    </div>
+    <div class="htabs" id="hubtabs"></div>
+    <div class="hfeed" id="hubfeed"></div>
+    <div class="hfoot" id="hubfoot"></div></div>`;
+  const tx = $('#hubtx'), comp = $('#hubcomp');
+  tx.placeholder = I18N.t('输入要共享的文字；也可以把文件拖进来，或直接粘贴截图');
+  tx.value = HUB.draft;
+  tx.addEventListener('input', () => { HUB.draft = tx.value; });
+  tx.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); HUB.send(); } });
+  tx.addEventListener('paste', e => { const f = e.clipboardData && e.clipboardData.files; if (f && f.length) { e.preventDefault(); HUB.add(f); } });
+  comp.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); comp.classList.add('drop'); } });
+  comp.addEventListener('dragleave', e => { if (!comp.contains(e.relatedTarget)) comp.classList.remove('drop'); });
+  comp.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); comp.classList.remove('drop'); HUB.add(e.dataTransfer.files); });
+  $('#hubfile').addEventListener('change', e => { HUB.add(e.target.files); e.target.value = ''; });
+  HUB.paintAtt(); HUB.after(); HUB.poll();
+}
+
 /* ---------- boot ---------- */
 async function startApp(j) {
   S.user = j.acct || ''; S.perms = j.perms || [];
@@ -1953,7 +2254,7 @@ async function startApp(j) {
   $('#boot').hidden = true;
   if (PWIN) return playPage();
   $('#app').hidden = false;
-  renderTop(); applyLook(); route(); afterLib();
+  renderTop(); applyLook(); route(); afterLib(); HUB.start();
   if (S.indexing) idxT = setTimeout(() => reload(true), 20000);
 }
 (async () => {

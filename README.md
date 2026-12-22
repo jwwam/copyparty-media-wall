@@ -27,6 +27,7 @@
 - **Records follow the file** — each watched or favourited file gets a fingerprint (exact size + SHA-256 of its head, middle and tail). Rename it, move it, or switch libraries, and its progress and favourite are matched back automatically.
 - **Export / import** watch history and favourites as a JSON file.
 - **File sharing on your network** — it is still a file server underneath: every kind of file in the shared folders can be browsed, opened and downloaded from any device, whole folders download as a zip, and with read-write access other devices can upload into them. Handy for getting files between a phone and a computer.
+- **Sending between devices, and a shared board** — pass text and files between your own devices, or post them where every device sees them, with a copy button.
 - **Share links** — give someone a link to one file or folder that opens without the password and expires when you choose.
 - **File management** — new folder, upload (drag and drop), rename, move, copy, delete, zip download, multi-select, right-click menu.
 - **Several libraries** side by side, each a folder on disk.
@@ -70,6 +71,24 @@ Right-click a file or folder (or select several files and press **Share**) to cr
 - A link to a single file opens the file directly; a link to a folder or several files opens copyparty's own file list.
 - The link points at your server, so it works wherever the server can be reached — normally the same Wi-Fi or LAN. It is not an internet link unless you have made the server reachable from outside yourself.
 - Share links are a copyparty feature (`shr` in the config); this front end adds the buttons.
+
+## Sending between devices, and the shared board
+
+![The Transfer page: devices, the shared board and items sent to this device](docs/shots/hub.jpg)
+
+**Transfer** in the sidebar sends text and files between your own devices. (The screenshot shows the 中文 interface.)
+
+- **Devices**: any device that opens the wall in a browser and logs in appears in the list by itself, without pairing. Its name is made from the system and browser, and can be changed.
+- **Send to a device**: pick it, type text or add files, send. The other page shows a notice. A device that is offline gets it the next time it opens the wall.
+- **Shared board**: what you post there is visible on every device. Meant for text and files you need at hand everywhere.
+- **Copy**: every item has a copy button, and each line of a multi-line text can be copied on its own.
+- **Hide text**: the text stays hidden until the eye button is pressed. Meant for things like account details.
+
+Good to know:
+
+- A web page cannot broadcast in the LAN the way LocalSend does, so the devices found are those that have the wall open.
+- Everything is kept on the computer that runs the service (`state/hub` in the data folder), outside the media folders.
+- Every logged-in device can read everything, including what was sent to another device. "Hide text" only keeps it off the screen; it is not encryption.
 
 ## More screenshots
 
