@@ -154,6 +154,7 @@ const I18N = (() => {
     '一次只能分享一个文件夹，或者同一文件夹里的若干文件': 'Share one folder at a time, or several files from the same folder', '一次分享的文件必须在同一个文件夹里': 'Files shared together must be in the same folder',
     '快退 10 秒': 'Back 10 seconds', '快进 10 秒': 'Forward 10 seconds', '播放 / 暂停': 'Play / pause', '静音 / 取消静音': 'Mute / unmute', '音量': 'Volume', '播放速度': 'Playback speed', '画中画': 'Picture in picture', '按住拖动窗口': 'Hold to drag the window', '回到记忆点（还没有记录）': 'Back to the remembered position (none yet)', '这个视频还没有记忆点': 'No remembered position for this video yet',
     '在新的浏览器窗口中播放': 'Play in a new browser window', '浏览器拦截了新窗口，请允许本站弹出窗口': 'The browser blocked the new window; please allow pop-ups for this site', '点击打开声音': 'Click for sound', '找不到这个视频': 'This video was not found', '它可能已被移动或删除，或者服务器还在建立索引': 'It may have been moved or deleted, or the server is still indexing',
+    '特别篇': 'Specials', '看到': 'Watched to', '全部剧集': 'All episodes', '找不到这部剧': 'This series was not found',
     '服务器没有开启分享功能': 'sharing is not enabled on the server', '服务器正在建立索引，请稍后再试': 'the server is still indexing, try again in a moment',
   };
   D['收藏'] = 'Favourites';
@@ -182,6 +183,9 @@ const I18N = (() => {
     [/^已选 (\d+) 项$/, m => m[1] + ' selected'],
     [/^(\d+) 项$/, m => pl(m[1], 'item')],
     [/^(\d+(?: \/ \d+)?) (部|张|首)$/, m => m[1] + ' ' + ({ '部': 'videos', '张': 'images', '首': 'tracks' })[m[2]]],
+    [/^第 (\d+) 集$/, m => 'Episode ' + m[1]],
+    [/^第 (\d+) 季$/, m => 'Season ' + m[1]],
+    [/^共 (\d+) 集$/, m => pl(m[1], 'episode')],
     [/^“(.*)” · (\d+) 个结果$/, m => '“' + m[1] + '” · ' + pl(m[2], 'result')],
     [/^(.+)（可多选）$/, m => tr(m[1]) + ' (pick any)'],
     [/^没有符合条件的(视频|图片|音乐)$/, m => 'No matching ' + kind[m[1]]],
@@ -310,7 +314,7 @@ addEventListener('pagehide', () => { WM.saveAll(); pushState(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { WM.saveAll(); pushState(true); } });
 
 /* ---------- library ---------- */
-const S = { items: [], map: new Map(), user: '', perms: [], indexing: false, q: '', view: '', dir: '', f: {}, sort: {}, tops: [], selMode: false, sel: new Set(), dirPerms: [], roots: [] };
+const S = { items: [], map: new Map(), user: '', perms: [], indexing: false, q: '', view: '', dir: '', f: {}, sort: {}, tops: [], selMode: false, sel: new Set(), dirPerms: [], roots: [], shows: [], showOf: new Map(), show: '', part: {} };
 const THIS_YEAR = new Date().getFullYear();
 
 function mk(p, url, sz, ts, tags) {
@@ -402,12 +406,174 @@ async function loadLib() {
   }
   S.items = items;
   S.map = new Map(items.map(i => [i.p, i]));
+  S.shows = SHOWS.find(items); S.showOf = new Map();
+  for (const sh of S.shows) for (const i of sh.items) S.showOf.set(i.p, sh);
   S.tops = Array.from(new Set(items.map(i => i.top).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh'));
 }
 function under(dirp, max) {
   const pre = dirp + '/', out = [];
   for (const it of S.items) {
     if ((it.kind === 'v' || (it.kind === 'i' && !it.hid)) && it.p.startsWith(pre)) { out.push(it); if (out.length >= max) break; }
+  }
+  return out;
+}
+
+/* ---------- series: one card for all episodes, found by folder and file names (no online lookup) ---------- */
+// In folders for series ("电视剧", "综艺", "动漫", "TV"…) the videos of one folder belong together. Elsewhere, so that films are
+// never lumped together, only names with a clear episode number (S01E02, EP02, 第2集) are grouped.
+// The headset app (Shows.kt) uses the same rules. Older Safari has no lookbehind: the expressions are made at run time, and without them nothing is grouped.
+const SHOWS = (() => {
+  const R = (s, f) => new RegExp(s, f || '');
+  const NUM = '[0-9一二三四五六七八九十百零两]+', r = String.raw;
+  let X;
+  try {
+    X = {
+      top: R(r`剧(?!场)|综艺|动漫|动画|番|纪录|\b(?:tv|series|shows?|anime|variety|documentar(?:y|ies))\b`, 'i'),
+      film: R(r`^(?:电影|剧场版|movies?|films?)$`, 'i'),
+      se: R(r`(?<![a-z0-9])s(\d{1,2})[ ._-]*ep?(\d{1,4})(?!\d)`, 'i'),
+      sx: R(r`(?<![a-z0-9])(\d{1,2})x(\d{2,3})(?![a-z0-9])`, 'i'),
+      ep: R(r`(?<![a-z0-9])(?:ep[ ._-]?(\d{1,4})|e(\d{2,4}))(?![a-z0-9])`, 'i'),
+      cn: R(r`第\s*(${NUM})\s*[集话話期回]`),
+      cnAll: R(r`^第\s*(${NUM})\s*[集话話期回]$`),
+      weak: [R(r`^\s*(\d{1,3})(?=[\s._\-\]】、]|$)`), R(r`[\[【](\d{1,3})(?:v\d|\s*end)?[\]】]`, 'i'), R(r`\s-\s(\d{1,3})(?!\d|[a-zA-Z])`), R(r`(?<![\d.])(\d{1,3})\s*$`)],
+      date: R(r`(?<!\d)(20\d{2})[-._]?(0[1-9]|1[0-2])[-._]?(0[1-9]|[12]\d|3[01])(?!\d)`),
+      season: R(r`(?<![a-z0-9])(?:s|season[ ._-]*)(\d{1,2})(?![a-z0-9])|第\s*(${NUM})\s*季`, 'i'),
+      sub: R(r`^(?:s\d{1,2}|season[ ._-]*\d+|第.{1,3}[季期集]|specials?|sps?|extras?|ova|oad|正片|花絮.*|番外.*|特典.*|彩蛋.*|加更.*|(?:19|20)\d{2}年?|\d{1,2})$`, 'i'),
+      cut: R(r`(?<=.)(?:[\[【(（]|[ ._-]s\d{1,2}(?![a-z])|[ ._-]season[ ._-]*\d|第\s*${NUM}\s*季|[ ._-](?:19|20)\d{2}(?!\d)|(?<!\d)\d{3,4}[pi](?![a-z])|全\s*${NUM}\s*[集期]|[ ._-](?:4k|web-?dl|web-?rip|blu-?ray|hdtv|complete)(?![a-z]))`, 'i'),
+      tech: R(r`[ ._\-\[【(（]*(?<![a-z0-9])(?:\d{3,4}[pi]|4k|web-?dl|web-?rip|blu-?ray|hdtv)(?![a-z0-9])`, 'i'),
+      year: R(r`(?<!\d)((?:19|20)\d{2})(?!\d|[pi])`, 'g'),
+      lead: R(r`^\s*[\[【]([^\]】]*)[\]】]\s*[._-]*`),
+      cjk: R(r`[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]`),
+      two: R(r`^([^a-zA-Z]*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af][^a-zA-Z]*?)[ ·-]+[a-zA-Z]{2,}.*$`),
+      word: R(r`[\p{L}\p{N}]`, 'u'),
+    };
+  } catch (e) { return { find: () => [], natural: (a, b) => a.localeCompare(b, 'zh', { numeric: true }) }; }
+
+  function number(s) {
+    if (/^\d+$/.test(s)) return +s;
+    let total = 0, cur = 0;
+    for (const c of s) {
+      if (c === '百') { total += Math.max(cur, 1) * 100; cur = 0; } else if (c === '十') { total += Math.max(cur, 1) * 10; cur = 0; }
+      else if (c === '两') cur = 2; else if (c !== '零') cur = /\d/.test(c) ? cur * 10 + +c : '一二三四五六七八九'.indexOf(c) + 1;
+    }
+    return total + cur;
+  }
+  const strip = s => s.replace(/[._\s]+/g, ' ').replace(/^[ \-–|｜:：]+|[ \-–|｜:：]+$/g, '');
+  const before = (s, re) => { const m = re.exec(s); return m ? s.slice(0, m.index) : s; };
+  const tidy = s => strip(before(s, X.tech));             // dots to spaces, and nothing from the first technical tag on
+  // "善意的竞争[全16集].Friendly.Rivalry.S01.2025.1080p" -> "善意的竞争"
+  function clean(name) {
+    let s = name, m; const tags = [];
+    while ((m = X.lead.exec(s))) { tags.push(m[1]); s = s.slice(m[0].length); }
+    const rest = before(s, X.cut);
+    // the name itself may be in brackets: "[组名][剧名][01]", "[剧名] English Name"
+    const inTags = tags.filter(t => X.cjk.test(t) && !/字幕|组|\./.test(t)).pop();
+    s = !X.word.test(rest) ? inTags || (tags.length > 1 ? tags[1] : tags[0]) || name : inTags && !X.cjk.test(rest) ? inTags : rest;
+    s = strip(s);
+    m = X.two.exec(s); if (m) s = m[1].replace(/^[ \-·]+|[ \-·]+$/g, '');
+    return s || name;
+  }
+  function strong(b) {
+    let m;
+    if ((m = X.se.exec(b))) return { season: +m[1], ep: +m[2], at: m.index };
+    if ((m = X.cn.exec(b))) return { season: null, ep: number(m[1]), at: m.index, named: true };
+    if ((m = X.ep.exec(b))) return { season: null, ep: +(m[1] || m[2]), at: m.index };
+    if ((m = X.sx.exec(b))) return { season: +m[1], ep: +m[2], at: m.index };
+    return null;
+  }
+  const seasonIn = s => { const m = X.season.exec(s || ''); return m ? number(m[1] || m[2]) : null; };
+  const prefix = (b, m) => { const p = m ? b.slice(0, m.at) : ''; return X.word.test(p) ? clean(p) : null; };
+  // numbers inside a name compare as numbers, and 上 / 中 / 下 in this order
+  function natural(a, b) {
+    let i = 0, j = 0;
+    const D = /\d/, run = (s, k) => /^\d+/.exec(s.slice(k))[0];
+    while (i < a.length && j < b.length) {
+      if (D.test(a[i]) && D.test(b[j])) {
+        const x = run(a, i), y = run(b, j), p = x.replace(/^0+/, ''), q = y.replace(/^0+/, '');
+        const c = p.length - q.length || (p < q ? -1 : p > q ? 1 : 0);
+        if (c) return c;
+        i += x.length; j += y.length;
+      } else {
+        const x = '上中下'.indexOf(a[i]), y = '上中下'.indexOf(b[j]), c = x >= 0 && y >= 0 ? x - y : a.charCodeAt(i) - b.charCodeAt(j);
+        if (c) return c;
+        i++; j++;
+      }
+    }
+    return (a.length - i) - (b.length - j);
+  }
+  function groupBy(l, f) { const m = new Map(); for (const x of l) { const k = f(x); if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); } return m; }
+
+  function locate(it, mixed) {
+    const base = it.base, m = strong(base), rel = it.rel.split('/').slice(1);   // without the top folder
+    let n = rel.length;
+    while (n > 1 && X.sub.test(rel[n - 1])) n--;
+    const dn = n ? rel[n - 1] : null, own = prefix(base, m);
+    const byDir = dn != null && !mixed && !X.film.test(dn) && (X.top.test(it.top) || (!!m && own == null));
+    const title = byDir ? clean(dn) : own;
+    if (title == null) return null;
+    const sub = rel.slice(n), last = sub[sub.length - 1];
+    const season = [m && m.season, ...sub.slice().reverse().map(seasonIn), seasonIn(dn), seasonIn(base)].find(x => x != null);
+    // subfolders that say something other than the season become a group of their own
+    const part = last && seasonIn(last) == null && last !== '正片' && !X.cnAll.test(last) ? last : null;
+    let ep = m ? m.ep : null;
+    if (ep == null && byDir) for (const re of X.weak) { const w = re.exec(base); if (w) { ep = +w[1]; break; } }
+    const d = X.date.exec(base), named = byDir ? dn : base;
+    let label = null;                                       // its own name where the number alone does not say it: "第1期上 某某来了"
+    if (m && m.named) label = tidy(base.slice(m.at));
+    else if (ep == null) { const b = base.trim(); label = tidy(b.toLowerCase().startsWith(title.toLowerCase()) ? b.slice(title.length) : b) || tidy(base); }
+    const y = Array.from(named.matchAll(X.year)).find(q => q.index > 0);
+    return { it, title, byDir, dir: byDir ? [ROOT, it.top].concat(rel.slice(0, n)).join('/') : null, year: y ? +y[1] : 0,
+      seasoned: seasonIn(named) != null || !!(m && m.season != null), ep: { it, season: season == null ? 1 : season, part, ep, date: d ? +(d[1] + d[2] + d[3]) : 0, label } };
+  }
+
+  function find(items) {
+    const vids = items.filter(i => i.kind === 'v'), mixed = new Set();
+    // a folder such as "国产" that holds files of several series is a category, not a series
+    for (const [dir, l] of groupBy(vids, i => i.dir)) {
+      const names = new Map();
+      for (const i of l) { const p = prefix(i.base, strong(i.base)); if (p) names.set(p.toLowerCase(), (names.get(p.toLowerCase()) || 0) + 1); }
+      const dt = clean(dir.slice(dir.lastIndexOf('/') + 1)).toLowerCase();
+      if (Array.from(names.values()).filter(n => n >= 2).length >= 2 && !Array.from(names.keys()).some(k => k.includes(dt) || dt.includes(k))) mixed.add(dir);
+    }
+    const found = vids.map(i => locate(i, mixed.has(i.dir))).filter(Boolean), keyOf = f => f.it.top + '/' + f.title.toLowerCase();
+    // the same name with different years and no season number: a remake, not another season
+    const years = new Map();
+    for (const [k, l] of groupBy(found.filter(f => !f.seasoned && f.year), keyOf)) years.set(k, new Set(l.map(f => f.year)).size);
+    const art = groupBy(items.filter(i => i.kind === 'i' && /^(poster|cover|folder)$/i.test(i.base)), i => i.dir);
+    const out = [], num = (a, b) => a === b ? 0 : a - b;
+    for (const [key, l] of groupBy(found, f => { const k = keyOf(f); return years.get(k) > 1 && !f.seasoned && f.year ? k + '/' + f.year : k; })) {
+      if (l.length < 2) continue;
+      const eps = l.map(f => f.ep).sort((a, b) => !!a.part - !!b.part || num(a.season || Infinity, b.season || Infinity) || natural(a.part || '', b.part || '')
+        || num(a.ep == null ? Infinity : a.ep, b.ep == null ? Infinity : b.ep) || a.date - b.date || natural(a.it.lc, b.it.lc));
+      const pd = l.map(f => f.dir).filter(Boolean).concat(l[0].dir ? eps.map(e => e.it.dir) : []).find(d => art.has(d));
+      const cover = pd ? art.get(pd)[0] : null; if (cover) cover.hid = true;
+      const its = eps.map(e => e.it), remake = l[0].year && key.endsWith('/' + l[0].year);
+      out.push({ show: true, key, title: remake ? `${l[0].title} (${l[0].year})` : l[0].title, eps, items: its, cover,
+        ts: Math.max(...its.map(i => i.ts)), sz: its.reduce((n, i) => n + i.sz, 0), dur: its.reduce((n, i) => n + i.dur, 0),
+        year: (its.find(i => i.year) || { year: 0 }).year, parts: new Set(eps.map(partOf)).size });
+    }
+    return out;
+  }
+  return { find, natural, clean, number };
+})();
+const partOf = e => e.part || 's' + e.season;
+const showOf = it => S.showOf.get(it.p);
+const T = s => I18N.t(s);
+const partName = e => e.part || T(e.season ? `第 ${e.season} 季` : '特别篇');
+const epName = e => e.label || (e.ep != null ? T(`第 ${e.ep} 集`) : e.it.title);
+const epFull = (sh, e) => (sh.parts > 1 ? partName(e) + ' ' : '') + epName(e);
+const epOf = (sh, p) => sh.eps.find(e => e.it.p === p);
+const fullName = it => { const sh = showOf(it); return sh ? sh.title + ' ' + epFull(sh, epOf(sh, it.p)) : it.title; };
+const lastEp = sh => sh.eps.reduce((b, e) => getPos(e.it.p) && (!b || ST.pos[e.it.p].ts > ST.pos[b.it.p].ts) ? e : b, null);
+// what to play next: the episode watched last, or the one after it when that was finished
+function nextEp(sh) { const e = lastEp(sh); return !e ? sh.eps[0] : getPos(e.it.p).done ? sh.eps[sh.eps.indexOf(e) + 1] || e : e; }
+// one card per series. While searching: its name finds the series, words that are only in a file name find that episode
+function grouped(list) {
+  const out = [], seen = new Set(), ts = S.q.toLowerCase().split(/\s+/);
+  for (const it of list) {
+    const sh = it.kind === 'v' && showOf(it);
+    if (!sh || (S.q && !ts.every(t => sh.title.toLowerCase().includes(t)) && !sh.items.every(matchQ))) out.push(it);
+    else if (!seen.has(sh)) { seen.add(sh); out.push(sh); }
   }
   return out;
 }
@@ -602,11 +768,11 @@ const NAV = [['home', '首页', 'home'], ['videos', '视频', 'film'], ['images'
 function renderSide() {
   const n = { videos: 0, images: 0, music: 0, fav: 0 };
   for (const it of S.items) {
-    if (it.kind === 'v') n.videos++; else if (it.kind === 'i' && !it.hid) n.images++; else if (it.kind === 'a') n.music++;
+    if (it.kind === 'v') { if (!showOf(it)) n.videos++; } else if (it.kind === 'i' && !it.hid) n.images++; else if (it.kind === 'a') n.music++;
     if (isFav(it.p)) n.fav++;
   }
-  n.hub = HUB.unread;
-  const cur = S.view === 'search' ? '' : S.view;
+  n.videos += S.shows.length; n.hub = HUB.unread;
+  const cur = S.view === 'search' ? '' : S.view === 'show' ? 'videos' : S.view;
   $('#side').innerHTML = `
     <div class="brand"><div class="logo">${PLAY}</div>影音库</div>
     ${NAV.map(([k, l, i]) => `<a class="nav${cur === k && !(k === 'files' && S.dir) ? ' on' : ''}" href="#/${k}">${ico(i)}<span>${l}</span>${n[k] != null && n[k] ? `<span class="n${k === 'hub' ? ' hot' : ''}">${n[k]}</span>` : ''}</a>`).join('')}
@@ -637,12 +803,12 @@ function route() {
   const h = decodeURI(location.hash.replace(/^#\/?/, '')) || 'home';
   const i = h.indexOf('/');
   let v = i < 0 ? h : h.slice(0, i), rest = i < 0 ? '' : h.slice(i + 1);
-  if (!['home', 'videos', 'images', 'music', 'fav', 'files', 'search', 'hub'].includes(v)) v = 'home';
+  if (!['home', 'videos', 'images', 'music', 'fav', 'files', 'search', 'hub', 'show'].includes(v)) v = 'home';
   try { rest = decodeURIComponent(rest); } catch (e) { /* keep */ }
   if (v === 'search' && !S.q) v = 'home';
-  const changed = v !== S.view || rest !== S.dir;
+  const changed = v !== S.view || rest !== (v === 'show' ? S.show : S.dir);
   if (changed) { S.selMode = false; S.sel.clear(); }
-  S.view = v; S.dir = v === 'files' ? rest.replace(/\/+$/, '') : '';
+  S.view = v; S.dir = v === 'files' ? rest.replace(/\/+$/, '') : ''; S.show = v === 'show' ? rest : '';
   closePop(); closeDrawer();
   render();
   if (changed) scrollTo(0, 0);
@@ -657,14 +823,16 @@ function render() {
   renderSide(); applyLook();
   const v = $('#view');
   v.classList.toggle('selecting', S.selMode && S.view === 'files');
-  ({ home: viewHome, videos: () => viewWall('v'), images: () => viewWall('i'), music: () => viewWall('a'), fav: viewFav, files: viewFiles, search: viewSearch, hub: viewHub }[S.view] || viewHome)(v);
+  ({ home: viewHome, videos: () => viewWall('v'), images: () => viewWall('i'), music: () => viewWall('a'), fav: viewFav, files: viewFiles, search: viewSearch, hub: viewHub, show: viewShow }[S.view] || viewHome)(v);
 }
 
 /* ---------- cards ---------- */
 const IMG = (src, alt) => `<img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(alt || '')}" onload="this.classList.add('ld')" onerror="this.remove()">`;
 function vcard(it, opt) {
   const pc = pct(it), st = stOf(it), rl = resLabel(it), fav = isFav(it.p), x = getPos(it.p);
-  const sub = opt === 'cont' && x && x.d ? '剩余 ' + fmtLong(Math.max(0, x.d - x.t))
+  const sh = opt === 'ep' || opt === 'cont' ? showOf(it) : null, e = sh && epOf(sh, it.p);
+  const name = !sh ? it.title : opt === 'ep' ? epName(e) : fullName(it);
+  const sub = opt === 'ep' ? it.title : opt === 'cont' && x && x.d ? '剩余 ' + fmtLong(Math.max(0, x.d - x.t))
     : [it.year || '', it.rel || '', fmtSize(it.sz)].filter(Boolean).join(' · ');
   return `<article class="card v${fav ? ' isfav' : ''}${opt ? ' fix' : ''}" data-p="${esc(it.p)}" data-k="v" data-o="${opt || ''}">
     <div class="thumb"><div class="ph">${esc(it.ext)}</div>${IMG(thumb(it), it.title)}
@@ -675,9 +843,22 @@ function vcard(it, opt) {
       <div class="ov"><b>${PLAY}</b></div>
       <div class="cb"><button class="bw" data-act="newwin" title="在新的浏览器窗口中播放">${ico('ext')}</button><button class="bi" data-act="info" title="详情">${ico('info')}</button><button class="bf" data-act="fav" title="${fav ? '取消收藏' : '收藏'}">${ico('heart')}</button></div>
     </div>
-    <div class="meta"><div class="t" title="${esc(it.name)}">${esc(it.title)}</div><div class="s"${opt === 'cont' ? '' : ' data-nt'}>${esc(sub)}</div></div>
+    <div class="meta"><div class="t" title="${esc(it.name)}">${esc(name)}</div><div class="s"${opt === 'cont' ? '' : ' data-nt'}>${esc(sub)}</div></div>
   </article>`;
 }
+const showThumb = sh => sh.cover ? sh.cover.url + '?th=jf3' : thumb(sh.items[0]);
+const showHash = sh => '#/show/' + enc(sh.key);
+function scard(sh, opt) {
+  const l = lastEp(sh), done = sh.items.every(i => stOf(i) === 2), n = T(`共 ${sh.items.length} 集`);
+  const sub = [sh.year || '', l ? T('看到') + ' ' + epFull(sh, l) : '', sh.items[0].top].filter(Boolean).join(' · ');
+  return `<article class="card show${opt ? ' fix' : ''}" data-show="${esc(sh.key)}" data-o="${opt || ''}">
+    <div class="thumb"><div class="ph">${ico('film')}</div>${IMG(showThumb(sh), sh.title)}
+      ${done ? `<span class="bd done">${ico('check')}已看完</span>` : ''}
+      <span class="bd dur" data-nt>${n}</span></div>
+    <div class="meta"><div class="t" title="${esc(sh.title)}">${esc(sh.title)}</div><div class="s" data-nt>${esc(sub)}</div></div>
+  </article>`;
+}
+const entry = (x, opt) => x.show ? scard(x, opt) : vcard(x, opt);
 function icard(it) {
   const fav = isFav(it.p);
   return `<article class="card im${fav ? ' isfav' : ''}" data-p="${esc(it.p)}" data-k="i">
@@ -715,6 +896,9 @@ function patchCards(p) {
     else if (el.dataset.k === 'v') el.outerHTML = vcard(it, el.dataset.o);
     else if (el.dataset.k === 'i') el.outerHTML = icard(it);
   }
+  const sh = showOf(it); if (!sh) return;
+  for (const el of $$('[data-show]', $('#view'))) if (el.dataset.show === sh.key) el.outerHTML = scard(sh, el.dataset.o);
+  const b = $('#shplay'); if (b && S.show === sh.key) b.outerHTML = showPlay(sh);
 }
 function fillGrid(el, list, fn) {
   el.innerHTML = ''; let n = 0;
@@ -737,24 +921,28 @@ const noteIdx = () => S.indexing ? `<div class="note">${ico('clock')}服务器�
 /* ---------- home ---------- */
 function viewHome(v) {
   const vids = S.items.filter(i => i.kind === 'v');
-  const cont = vids.filter(i => stOf(i) === 1).sort((a, b) => ST.pos[b.p].ts - ST.pos[a.p].ts);
-  const recent = vids.slice().sort((a, b) => b.ts - a.ts).slice(0, 24);
+  // of a series only the episode watched last
+  const seen = new Set(), cont = vids.filter(i => stOf(i) === 1).sort((a, b) => ST.pos[b.p].ts - ST.pos[a.p].ts)
+    .filter(i => { const sh = showOf(i); if (!sh) return true; if (seen.has(sh)) return false; seen.add(sh); return true; });
+  const recent = grouped(vids).sort((a, b) => b.ts - a.ts).slice(0, 24);
   const favs = S.items.filter(i => isFav(i.p) && i.kind !== 'o').sort((a, b) => ST.fav[b.p].ts - ST.fav[a.p].ts).slice(0, 24);
   const imgs = S.items.filter(i => i.kind === 'i' && !i.hid).sort((a, b) => b.ts - a.ts).slice(0, 24);
-  const hero = cont[0] || recent[0];
+  const first = cont[0] || recent[0], hero = first && first.show ? nextEp(first).it : first, hs = hero && showOf(hero);
   let h = noteIdx();
   if (hero) {
     const x = getPos(hero.p), rl = resLabel(hero), isC = stOf(hero) === 1;
+    const pic = isC || !hs ? thumb(hero) : showThumb(hs);
     h += `<section class="hero" data-hero="${esc(hero.p)}">
-      <div class="bg" style="background-image:url('${esc(thumb(hero).replace(/'/g, '%27'))}')"></div>
-      <img class="pic" src="${esc(thumb(hero))}" alt="" onerror="this.remove()">
+      <div class="bg" style="background-image:url('${esc(pic.replace(/'/g, '%27'))}')"></div>
+      <img class="pic" src="${esc(pic)}" alt="" onerror="this.remove()">
       <div class="in">
         <span class="tag">${isC ? ico('clock') + '继续观看' : '最新入库'}</span>
-        <h1>${esc(hero.title)}</h1>
-        <div class="m">${hero.year ? `<span>${hero.year}</span>` : ''}${rl ? `<span class="q">${rl}</span>` : ''}${hero.dur ? `<span>${fmtLong(hero.dur)}</span>` : ''}${hero.rel ? `<span class="nt">${esc(hero.rel)}</span>` : ''}</div>
+        <h1>${esc(hs ? hs.title : hero.title)}</h1>
+        <div class="m">${hs ? `<span class="nt">${esc(epFull(hs, epOf(hs, hero.p)))}</span>` : ''}${hero.year ? `<span>${hero.year}</span>` : ''}${rl ? `<span class="q">${rl}</span>` : ''}${hero.dur ? `<span>${fmtLong(hero.dur)}</span>` : ''}${hero.rel ? `<span class="nt">${esc(hero.rel)}</span>` : ''}</div>
         ${isC ? `<div class="hp"><i style="width:${pct(hero).toFixed(1)}%"></i></div>` : ''}
         <div class="acts">
           <button class="btn pri" data-act="play" data-p="${esc(hero.p)}">${ico('playo', 'f')}${isC ? '从 ' + fmtDur(x.t) + ' 继续' : '播放'}</button>
+          ${hs ? `<a class="btn" href="${esc(showHash(hs))}">${ico('film')}全部剧集</a>` : ''}
           <button class="btn" data-act="info" data-p="${esc(hero.p)}">${ico('info')}详情</button>
           <button class="btn sq${isFav(hero.p) ? ' on' : ''}" data-act="fav" data-p="${esc(hero.p)}" title="收藏">${ico('heart')}</button>
         </div>
@@ -762,7 +950,7 @@ function viewHome(v) {
   }
   const sec = (title, n, link) => `<h2 class="sec">${title}${n ? `<span class="cnt">${n}</span>` : ''}${link ? `<a class="more" href="${link}">全部${ico('chev')}</a>` : ''}</h2>`;
   if (cont.length) h += sec('继续观看', cont.length) + rowHtml(cont.slice(0, 24).map(i => vcard(i, 'cont')).join(''));
-  if (recent.length) h += sec('最近添加', 0, '#/videos') + rowHtml(recent.map(i => vcard(i, 'row')).join(''));
+  if (recent.length) h += sec('最近添加', 0, '#/videos') + rowHtml(recent.map(i => entry(i, 'row')).join(''));
   if (favs.length) h += sec('我的收藏', 0, '#/fav') + rowHtml(favs.map(i => i.kind === 'v' ? vcard(i, 'row') : i.kind === 'i' ? icard(i) : '').join(''));
   if (S.tops.length) h += sec('目录', 0, '#/files') + rowHtml(S.tops.map(t => dcard(ROOT + '/' + t, t)).join(''));
   if (imgs.length) h += sec('最新图片', 0, '#/images') + rowHtml(imgs.map(icard).join(''), true);
@@ -781,11 +969,12 @@ const FD = {
   st: { l: '观看状态', g: i => ['未观看', '观看中', '已看完'][stOf(i)], order: ['未观看', '观看中', '已看完'] },
 };
 const KF = { v: ['top', 'res', 'len', 'year', 'ext', 'st'], i: ['top', 'ext'], a: ['top', 'ext'] };
+const seenTs = x => x.show ? Math.max(...x.items.map(seenTs)) : (ST.pos[x.p] || {}).ts || 0;
 const SORTS = {
   new: ['最近添加', (a, b) => b.ts - a.ts], old: ['最早添加', (a, b) => a.ts - b.ts],
   name: ['名称', (a, b) => a.title.localeCompare(b.title, 'zh', { numeric: true })],
   size: ['文件大小', (a, b) => b.sz - a.sz], dur: ['时长', (a, b) => b.dur - a.dur],
-  seen: ['最近观看', (a, b) => ((ST.pos[b.p] || {}).ts || 0) - ((ST.pos[a.p] || {}).ts || 0)],
+  seen: ['最近观看', (a, b) => seenTs(b) - seenTs(a)],
 };
 const KS = { v: ['new', 'old', 'name', 'size', 'dur', 'seen'], i: ['new', 'old', 'name', 'size'], a: ['name', 'new', 'size', 'dur'] };
 const KN = { v: ['视频', 'film', '部'], i: ['图片', 'image', '张'], a: ['音乐', 'music', '首'] };
@@ -795,13 +984,13 @@ function wallList(k) {
   let l = S.items.filter(i => i.kind === k && !i.hid && matchQ(i) && (!f.fav || isFav(i.p)));
   for (const fk of KF[k]) { const set = f[fk]; if (set && set.size) l = l.filter(i => set.has(FD[fk].g(i))); }
   const sk = S.sort[k] || KS[k][0];
-  return l.sort(SORTS[sk][1]);
+  return (k === 'v' ? grouped(l) : l).sort(SORTS[sk][1]);
 }
 function viewWall(k) {
   const v = $('#view'), f = fof(k), list = wallList(k), sk = S.sort[k] || KS[k][0];
-  const total = S.items.filter(i => i.kind === k && !i.hid).length;
+  const total = S.items.filter(i => i.kind === k && !i.hid && !(k === 'v' && showOf(i))).length + (k === 'v' ? S.shows.length : 0);
   const nact = KF[k].reduce((n, fk) => n + (f[fk] ? f[fk].size : 0), 0) + (f.fav ? 1 : 0);
-  S.cur = list;
+  S.cur = list.filter(i => !i.show);
   v.innerHTML = `${noteIdx()}
     <div class="ptitle"><h1>${KN[k][0]}</h1><span>${list.length === total ? total : list.length + ' / ' + total} ${KN[k][2]}</span></div>
     <div class="bar">
@@ -815,7 +1004,7 @@ function viewWall(k) {
     </div>
     ${list.length ? (k === 'a' ? '<div class="flist" id="grid"></div>' : `<div class="grid${k === 'i' ? ' sq' : ''}" id="grid"></div>`)
       : empty(KN[k][1], total ? '没有符合条件的' + KN[k][0] : '还没有' + KN[k][0], total ? '试试调整筛选条件或搜索词' : '')}`;
-  if (list.length) fillGrid($('#grid'), list, k === 'v' ? i => vcard(i) : k === 'i' ? icard : frow);
+  if (list.length) fillGrid($('#grid'), list, k === 'v' ? i => entry(i) : k === 'i' ? icard : frow);
   const r = $('#csz'); if (r) r.addEventListener('input', () => { SET.card = +r.value; applyLook(); saveSet(); });
 }
 function applyLook() {
@@ -825,8 +1014,12 @@ function applyLook() {
 function filterPop(anchor, k, fk) {
   const d = FD[fk], f = fof(k);
   openPop(anchor, () => {
-    const cnt = new Map();
-    for (const i of S.items) if (i.kind === k && !i.hid) { const g = d.g(i); cnt.set(g, (cnt.get(g) || 0) + 1); }
+    const cnt = new Map(), had = new Set();
+    for (const i of S.items) if (i.kind === k && !i.hid) {
+      const g = d.g(i), sh = showOf(i), id = sh && g + '\n' + sh.key;       // a series counts once
+      if (id) { if (had.has(id)) continue; had.add(id); }
+      cnt.set(g, (cnt.get(g) || 0) + 1);
+    }
     let keys = Array.from(cnt.keys());
     if (d.order) keys.sort((a, b) => d.order.indexOf(a) - d.order.indexOf(b));
     else keys.sort((a, b) => a === '未知' ? 1 : b === '未知' ? -1 : d.desc ? b.localeCompare(a) : a.localeCompare(b, 'zh', { numeric: true }));
@@ -841,9 +1034,9 @@ function filterPop(anchor, k, fk) {
 
 /* ---------- favourites / search / files ---------- */
 function groupHtml(list, ctxName) {
-  const vs = list.filter(i => i.kind === 'v'), is = list.filter(i => i.kind === 'i'), as = list.filter(i => i.kind === 'a'), os = list.filter(i => i.kind === 'o');
+  const vs = list.filter(i => i.kind === 'v' || i.show), is = list.filter(i => i.kind === 'i'), as = list.filter(i => i.kind === 'a'), os = list.filter(i => i.kind === 'o');
   let h = '';
-  if (vs.length) h += `<h2 class="sec">视频<span class="cnt">${vs.length}</span></h2><div class="grid">${vs.slice(0, 300).map(i => vcard(i)).join('')}</div>`;
+  if (vs.length) h += `<h2 class="sec">视频<span class="cnt">${vs.length}</span></h2><div class="grid">${vs.slice(0, 300).map(i => entry(i)).join('')}</div>`;
   if (is.length) h += `<h2 class="sec">图片<span class="cnt">${is.length}</span></h2><div class="grid sq">${is.slice(0, 400).map(icard).join('')}</div>`;
   if (as.length) h += `<h2 class="sec">音乐<span class="cnt">${as.length}</span></h2><div class="flist">${as.slice(0, 300).map(frow).join('')}</div>`;
   if (os.length) h += `<h2 class="sec">${ctxName || '其他文件'}<span class="cnt">${os.length}</span></h2><div class="flist">${os.slice(0, 300).map(frow).join('')}</div>`;
@@ -855,9 +1048,26 @@ function viewFav(v) {
     (l.length ? groupHtml(l) : empty('heart', '还没有收藏', '把鼠标移到任意卡片上，点心形按钮即可收藏'));
 }
 function viewSearch(v) {
-  const l = S.items.filter(i => !i.hid && matchQ(i)).sort((a, b) => b.ts - a.ts);
+  const l = grouped(S.items.filter(i => !i.hid && matchQ(i))).sort((a, b) => b.ts - a.ts);
   v.innerHTML = `<div class="ptitle"><h1>搜索</h1><span>“${esc(S.q)}” · ${l.length} 个结果</span></div>` +
     (l.length ? groupHtml(l) : empty('search', '没有找到相关内容', '换个关键词试试'));
+}
+/* ---------- one series: play or resume, choose a season, all episodes ---------- */
+function showPlay(sh) {
+  const e = nextEp(sh), go = sh.items.some(i => getPos(i.p));
+  return `<button class="btn acc" id="shplay" data-act="play" data-p="${esc(e.it.p)}">${ico('playo', 'f')}<span data-nt>${esc(T(go ? '继续播放' : '播放') + ' ' + epFull(sh, e))}</span></button>`;
+}
+function viewShow(v) {
+  const sh = S.shows.find(x => x.key === S.show);
+  const crumbs = `<nav class="crumbs"><a href="#/videos">视频</a>${sh ? ico('chev') + `<a href="${esc(showHash(sh))}">${esc(sh.title)}</a>` : ''}</nav>`;
+  if (!sh) { v.innerHTML = noteIdx() + crumbs + empty('film', '找不到这部剧', '它可能已被移动或删除'); return; }
+  const parts = new Map(); for (const e of sh.eps) { const k = partOf(e); if (parts.has(k)) parts.get(k).push(e); else parts.set(k, [e]); }
+  const cur = parts.has(S.part[sh.key]) ? S.part[sh.key] : (S.part[sh.key] = partOf(nextEp(sh)));
+  v.innerHTML = `${noteIdx()}${crumbs}
+    <div class="ptitle"><h1 data-nt>${esc(sh.title)}</h1><span>共 ${sh.items.length} 集</span>${sh.year ? `<span>${sh.year}</span>` : ''}</div>
+    <div class="bar shbar">${showPlay(sh)}${parts.size > 1 ? Array.from(parts).map(([k, l]) => `<button class="chip${k === cur ? ' on' : ''}" data-act="part" data-v="${esc(k)}"><span data-nt>${esc(partName(l[0]))}</span></button>`).join('') : ''}</div>
+    <div class="grid" id="grid"></div>`;
+  fillGrid($('#grid'), parts.get(cur), e => vcard(e.it, 'ep'));
 }
 let filesTok = 0;
 async function viewFiles(v) {
@@ -1386,10 +1596,10 @@ const WM = {
     const wasMuted = w.media ? w.media.muted : false;
     if (w.media) { try { w.media.pause(); w.media.removeAttribute('src'); w.media.load(); } catch (e) { /* ignore */ } }
     w.item = it; w.media = null; w.zoom = 1; w.pan = { x: 0, y: 0 };
-    $('.wt', w.el).textContent = it.title; $('.mlab', w.el).textContent = it.title;
+    $('.wt', w.el).textContent = $('.mlab', w.el).textContent = fullName(it);
     w.body.className = 'wbody'; w.body.innerHTML = '';
     $$('.werr,.wtoast', w.el).forEach(e => e.remove());
-    w.el.classList.remove('bad', 'buf', 'nosnd'); if (PWIN) document.title = it.title;
+    w.el.classList.remove('bad', 'buf', 'nosnd'); if (PWIN) document.title = fullName(it);
     const i = w.ctx.findIndex(c => c.p === it.p);
     $$('[data-w="prev"]', w.el).forEach(b => { b.disabled = i <= 0; }); $$('[data-w="next"]', w.el).forEach(b => { b.disabled = i < 0 || i >= w.ctx.length - 1; });
     w.el.classList.toggle('isimg', it.kind === 'i'); w.el.classList.toggle('isvid', it.kind === 'v'); w.el.classList.toggle('isaud', it.kind === 'a');
@@ -1429,7 +1639,7 @@ const WM = {
       m.addEventListener('ended', () => {
         if (it.kind === 'v') { setPos(it.p, 0, m.duration, true); patchCards(it.p); }
         const nx = w.ctx[w.ctx.findIndex(c => c.p === it.p) + 1];
-        if (nx && nx.kind === it.kind && (it.kind === 'a' || (SET.auto && nx.dir === it.dir)) && !this.wins.some(o => o.item.p === nx.p)) this.load(w, nx);
+        if (nx && nx.kind === it.kind && (it.kind === 'a' || (SET.auto && (nx.dir === it.dir || (showOf(it) && showOf(it) === showOf(nx))))) && !this.wins.some(o => o.item.p === nx.p)) this.load(w, nx);
       });
       m.addEventListener('error', () => this.err(w));
       if (it.kind === 'a') {
@@ -1851,12 +2061,15 @@ function playPage() {
   try { rel = decodeURIComponent(rel); } catch (e) { /* keep */ }
   const it = S.map.get(ROOT + '/' + rel);
   if (!it) { $('#boot').hidden = false; $('#boot').innerHTML = '<div class="empty"><div><b>找不到这个视频</b><span>它可能已被移动或删除，或者服务器还在建立索引</span></div></div>'; return; }
-  const ctx = S.items.filter(x => x.kind === it.kind && x.dir === it.dir && !x.hid).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const sh = showOf(it), ctx = sh ? sh.items : S.items.filter(x => x.kind === it.kind && x.dir === it.dir && !x.hid).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   WM.open(it, ctx, false, +h.slice(0, i) || 0);
 }
 
 /* ---------- actions ---------- */
 function ctxOf(el, it) {
+  const sh = it.kind === 'v' && S.view !== 'fav' && S.view !== 'files' && showOf(it);
+  if (sh) return sh.items;                                  // previous / next step through the series
+  if (!el) return [it];
   const box = el.closest('.row,.grid,.flist');
   if (!box) return [it];
   const l = $$('[data-p]', box).map(x => S.map.get(x.dataset.p)).filter(x => x && x.kind === it.kind);
@@ -1866,7 +2079,7 @@ function ctxOf(el, it) {
 function openItem(it, el, restart) {
   if (it.kind === 'o') { window.open(it.url, '_blank', 'noopener'); return; }
   hoverStop();
-  WM.open(it, el ? ctxOf(el, it) : [it], restart);
+  WM.open(it, ctxOf(el, it), restart);
 }
 function toggleFav(p) {
   const on = !isFav(p); setFav(p, on);
@@ -1929,6 +2142,7 @@ document.addEventListener('click', e => {
     else if (act === 'favonly') { const f = fof(a.dataset.k); f.fav = !f.fav; render(); }
     else if (act === 'clearf') { S.f[a.dataset.k] = { fav: false }; render(); }
     else if (act === 'sort') { const k = a.dataset.k; openPop(a, () => '<div class="ph">排序方式</div>' + KS[k].map(s => `<button class="${(S.sort[k] || KS[k][0]) === s ? 'on' : ''}" data-v="${s}"><span class="lb">${SORTS[s][0]}</span>${(S.sort[k] || KS[k][0]) === s ? ico('check') : ''}</button>`).join(''), b => { S.sort[k] = b.dataset.v; render(); return false; }); }
+    else if (act === 'part') { S.part[S.show] = a.dataset.v; render(); }
     else if (act === 'shape') { SET.poster = a.dataset.v === '1'; saveSet(); applyLook(); render(); }
     else if (act === 'settings') settingsPop(a);
     else if (act === 'reload') reload();
@@ -1955,6 +2169,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('a,button,input,.pop,.win,.dock,.modal')) return;
   const d = e.target.closest('[data-dir]');
   if (d) { go('#/files/' + enc(d.dataset.dir)); return; }
+  const s = e.target.closest('[data-show]');
+  if (s) { go('#/show/' + enc(s.dataset.show)); return; }
   const c = e.target.closest('[data-p]');
   if (c && $('#view').contains(c)) { const it = S.map.get(c.dataset.p); if (it) openItem(it, c); }
 });

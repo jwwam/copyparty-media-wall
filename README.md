@@ -20,6 +20,7 @@
 
 - **Media wall** — cover cards with resolution, duration, watch progress and "watched" marks; landscape or poster layout; adjustable card size; muted preview on hover.
 - **Filter, sort, search** — by folder, resolution (4K / 1080P / …), duration, year, format, watch status, favourites; sort by date added, name, size, duration, last watched; instant search across the whole library.
+- **Series in one place** — a TV series, variety show or anime is one card; open it to choose a season and episode or to go on where you stopped. Recognised by folder and file names (`S01E02`, `第2集`…) without any online lookup; films stay single. The Folders page still shows the real files.
 - **Resume playback** — every video remembers where you stopped and continues from there, on any device.
 - **Favourites and progress sync** — stored on your own server, shared between every browser that logs in.
 - **Play several videos at once** — every video opens in its own floating window inside the page. Open as many as you like, drag and resize them freely, tile them, shrink them into a column on the right edge while you keep browsing (it grows under the pointer like a dock; click one to bring it back), or put them all fullscreen together as a video wall. Photos open the same way (zoom with the wheel, a double-click, or two fingers on a touch screen; arrows on both sides, or a swipe on a touch screen, go to the previous / next picture) and can sit next to the videos.
